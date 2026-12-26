@@ -259,7 +259,7 @@ def latest_documents():
     except Exception as e:errors.append((YEAR_INDEX,type(e).__name__,str(e)[:120]))
     try:
         index=BASE+"/zhengcehuobisi/125207/125227/125957/index.html"
-        links=extract_index(fetch(index),index,r'^20\d{2}年第[一二三四]季度中国货币政策执行报告$')
+        links=extract_index(fetch(index),index,r'^(?:201[5-9]|20[2-9]\d)年第[一二三四]季度中国货币政策执行报告$')
         for u,t,p in sorted(links,key=lambda a:period(a[1]),reverse=True)[:2]:
             article=tree(fetch(u));actual,pub=metadata(article)
             if actual and compact(actual)!=compact(t):raise ValueError("货币政策报告标题不符")
