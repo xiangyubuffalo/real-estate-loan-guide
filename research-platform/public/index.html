@@ -27,7 +27,7 @@
 <span class="filter basis">数据口径 <span class="seg" id="basis"><button data-mode="reported" class="selected">官方值</button><button data-mode="monthly">当月推算</button><button data-mode="yoy">官方同比</button></span></span>
 <div class="spacer"></div><button class="export" id="download">↓ 导出当前趋势 CSV</button>
 </div><div id="notice" class="callout hidden"></div><div id="cards" class="cards"></div>
-<section class="panel"><div class="panel-head"><div><h2 id="chart-title">指标趋势</h2><p id="chart-description"></p></div><div class="panel-controls"><label class="filter">指标 <select id="metric" class="select"></select></label></div></div><div id="chart-unit" class="chart-label"></div><div class="chart-area"><canvas id="chart" role="img" aria-label="房地产指标趋势，详细数值见历史数据表"></canvas><div id="tooltip" class="tooltip"></div></div><div id="legend" class="legend"></div></section>
+<section class="panel"><div class="panel-head"><div><h2 id="chart-title">指标趋势</h2><p id="chart-description"></p></div><div class="panel-controls"><label class="filter">跨年同期 <select id="same-month" class="select"><option value="all">全部统计期</option><option value="02">1—2月</option><option value="03">3月</option><option value="04">4月</option><option value="05">5月</option><option value="06">6月</option><option value="07">7月</option><option value="08">8月</option><option value="09">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">全年</option></select></label><label class="filter">指标 <select id="metric" class="select"></select></label></div></div><div id="chart-unit" class="chart-label"></div><div class="chart-area"><canvas id="chart" role="img" aria-label="房地产指标趋势，详细数值见历史数据表"></canvas><div id="tooltip" class="tooltip"></div></div><div id="legend" class="legend"></div></section>
 <section class="panel"><div class="panel-head"><div><h2 id="matrix-title">本期指标明细</h2><p id="matrix-subtitle"></p></div></div><div class="table-scroll"><table class="data-table" id="matrix"></table></div><div class="table-note" id="matrix-note"></div></section>
 <section class="panel"><div class="panel-head"><div><h2>历史数据</h2><p id="history-desc">按月列示，支持跨年比较与原文追溯</p></div><button class="export" id="toggle-history">显示全部</button></div><div class="table-scroll"><table class="data-table" id="history"></table></div><div class="table-note">1—2月合并发布。当月值仅对可累加的指标用相邻同年官方累计值相减；不拆算1月、2月，不推算当月同比。库存为期末值，施工面积为累计覆盖面积，两者都不差分。空白表示官方未披露或不能可靠推算。</div></section>
 <div class="footer"><span id="coverage"></span><a target="_blank" rel="noopener" href="https://www.stats.gov.cn/sj/zxfb/">查看国家统计局原文目录 ↗</a></div></div></div></main></div>
@@ -61,27 +61,27 @@ const source=r=>r?.source&&/^https:\/\/www\.stats\.gov\.cn\//.test(r.source)?'<a
 const quality=v=>Number(v)>0?'positive':Number(v)<0?'negative':'';
 function selections(){const k=$('metric').value||pages[page].default;if(page==='property'){const p=$('property').value;return (p==='all'?prop:prop.filter(x=>x[0]===p)).map(([id,label])=>({key:k+'_'+id,label}));}if(page==='secondhand')return [{key:'secondhand_area',label:'二手房网签'},{key:'sales_area',label:'新建商品房销售'}];return [{key:k,label:displayName(k)}];}
 function setPage(next){
- page=next;expanded=false;mode='reported';const p=pages[page];
+ page=next;expanded=false;mode='reported';$('same-month').value='all';const p=pages[page];
  document.querySelectorAll('.nav-button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
  $('crumb').textContent=document.querySelector('.nav-button.active').textContent.trim().replace(/^[▦▥↔◎▧]\s*/,'');$('title').textContent=p.title;$('subtitle').textContent=p.subtitle;
  $('prop-filter').classList.toggle('hidden',page!=='property');
  $('metric').innerHTML=p.metrics.map(([k,v])=>'<option value="'+k+'">'+esc(v)+'</option>').join('');$('metric').value=p.default;
  if(periods.length){active=page==='land'?periods.filter(x=>get(x,'land_purchase_area')).at(-1)||periods.at(-1):periods.at(-1);from=page==='land'?'2022':periods[0].slice(0,4);$('period').value=active;$('from').value=from;render();}
 }
-function card(key,label,kpiKey=key){
+function card(key,label,kpiKey=key,propType=''){
  const rec=get(active,key),m=meta(key),value=amount(rec), y=num(rec?.yoy);
  const actualMode=mode==='monthly'&&!m?.additive?'reported':mode;
  const final=actualMode===mode?value:amount(rec,'reported');
  const shown=actualMode==='yoy'?pct(final):fmt(final);
  const pill=actualMode==='reported'&&y!==null?'<span class="trend '+(y>0?'pos':y<0?'neg':'')+'">'+pct(y)+'</span> 同比':'<span>'+ (actualMode==='monthly'?'相邻累计差分':actualMode==='yoy'?'官方同比':rec?'官方公布':'未披露')+'</span>';
- return '<button class="kpi '+($('metric').value===kpiKey?'chosen':'')+'" data-k="'+esc(kpiKey)+'"><div class="name">'+esc(label)+'</div><div class="value">'+shown+' <small>'+(actualMode==='yoy'?'':esc(m?.unit||''))+'</small></div><div class="foot">'+pill+' <span>'+esc(actualMode==='reported'?basisLabel(key):'')+'</span></div></button>';
+ return '<button class="kpi '+(page==='property'?($('property').value===propType?'chosen':''):page==='secondhand'?'':($('metric').value===kpiKey?'chosen':''))+'" data-k="'+esc(kpiKey)+'" data-prop="'+esc(propType)+'"><div class="name">'+esc(label)+'</div><div class="value">'+shown+' <small>'+(actualMode==='yoy'?'':esc(m?.unit||''))+'</small></div><div class="foot">'+pill+' <span>'+esc(actualMode==='reported'?basisLabel(key):'')+'</span></div></button>';
 }
 function updateCards(){
  const k=$('metric').value;
- let keys=page==='property'?prop.map(([id,label])=>[k+'_'+id,label,k]):pages[page].cards.map(x=>[x,displayName(x),page==='secondhand'?'secondhand_area':x]);
- if(page==='property')keys.unshift([k,'全国合计',k]);
+ let keys=page==='property'?prop.map(([id,label])=>[k+'_'+id,label,k,id]):pages[page].cards.map(x=>[x,displayName(x),page==='secondhand'?'secondhand_area':x]);
+ if(page==='property')keys.unshift([k,'全国合计',k,'all']);
  $('cards').innerHTML=keys.map(x=>card(...x)).join('');
- $('cards').querySelectorAll('button').forEach(b=>b.onclick=()=>{if([...$('metric').options].some(o=>o.value===b.dataset.k)){$('metric').value=b.dataset.k;render();}});
+ $('cards').querySelectorAll('button').forEach(b=>b.onclick=()=>{if([...$('metric').options].some(o=>o.value===b.dataset.k)){$('metric').value=b.dataset.k;if(page==='property'&&b.dataset.prop)$('property').value=b.dataset.prop;render();}});
 }
 function makeTable(el,headers,rows){el.innerHTML='<thead><tr>'+headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(h=>'<td>'+h+'</td>').join('')+'</tr>').join('')+'</tbody>';}
 function updateMatrix(){
@@ -99,12 +99,13 @@ function updateMatrix(){
   $('matrix-note').textContent='来源为国家统计局每期《全国房地产开发和销售情况》表1。同比为官方可比口径，不由平台重新计算。';
  }
 }
+function trendPeriods(){return periods.filter(p=>p.slice(0,4)>=from&&p<=active&&($('same-month').value==='all'||p.slice(5,7)===$('same-month').value));}
 function updateHistory(){
- const ss=selections(),months=periods.filter(p=>p.slice(0,4)>=from&&p<=active).reverse();
+ const ss=selections(),months=trendPeriods().reverse();
  const ff=r=>mode==='yoy'?pct(amount(r)):fmt(amount(r));const actual=expanded?months:months.slice(0,12);
  rowsCache=months.map(p=>[p,...ss.map(s=>amount(get(p,s.key))),...ss.map(s=>get(p,s.key)?.source||''),...ss.map(s=>mode==='monthly'?get(p,s.key)?.previous_source||'':'')]);
- makeTable($('history'),['统计期',...ss.map(s=>s.label+(mode==='yoy'?'（%）':'（'+meta(s.key)?.unit+'）')),'官方出处',...(mode==='monthly'?['上期原文']:[])],actual.map(p=>[esc(dateLabel(p)),...ss.map(s=>ff(get(p,s.key))),source(ss.map(s=>get(p,s.key)).find(Boolean)),...(mode==='monthly'?[source({source:ss.map(s=>get(p,s.key)?.previous_source).find(Boolean)})]:[])]));
- $('toggle-history').textContent=expanded?'收起至12期':'显示全部 '+months.length+' 期';$('history-desc').textContent='筛选范围：'+from+'年起至'+dateLabel(active)+' · '+(mode==='monthly'?'当月推算':mode==='yoy'?'官方同比':'官方公布值');
+ makeTable($('history'),['统计期',...ss.map(s=>s.label+(mode==='yoy'?'（%）':'（'+meta(s.key)?.unit+'）')),'发布日期','官方出处',...(mode==='monthly'?['上期原文']:[])],actual.map(p=>[esc(dateLabel(p)),...ss.map(s=>ff(get(p,s.key))),esc(ss.map(s=>get(p,s.key)?.published).find(Boolean)||'—'),source(ss.map(s=>get(p,s.key)).find(Boolean)),...(mode==='monthly'?[source({source:ss.map(s=>get(p,s.key)?.previous_source).find(Boolean)})]:[])]));
+ $('toggle-history').textContent=expanded?'收起至12期':'显示全部 '+months.length+' 期';$('history-desc').textContent='筛选范围：'+from+'年起至'+dateLabel(active)+' · '+(mode==='monthly'?'当月推算':mode==='yoy'?'官方同比':'官方公布值')+($('same-month').value==='all'?'':' · 跨年同期比较');
 }
 function render(){
  if(!active)return;
@@ -117,11 +118,11 @@ function drawChart(){
  const ss=selections(),canvas=$('chart'),rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
  const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
  const W=rect.width,H=rect.height,L=W<460?52:76,R=20,T=17,B=35,w=W-L-R,h=H-T-B;
- const points=periods.filter(p=>p.slice(0,4)>=from&&p<=active);
+ const points=trendPeriods();
  const series=ss.map(s=>points.map(p=>amount(get(p,s.key))));
  const all=series.flat().filter(v=>v!==null&&Number.isFinite(v)),unit=mode==='yoy'?'%':meta(ss[0]?.key)?.unit||'';
  $('chart-title').textContent=page==='secondhand'?'新房与二手房成交面积':displayName($('metric').value)+'走势';
- $('chart-description').textContent=mode==='monthly'?'当月推算值 · 相邻同年累计差分':mode==='yoy'?'官方同比 · 可比口径':basisLabel(ss[0]?.key)+' · 官方公布';
+ $('chart-description').textContent=mode==='monthly'?'当月推算值 · 相邻同年累计差分':mode==='yoy'?'官方同比 · 可比口径':basisLabel(ss[0]?.key)+' · 官方公布'+($('same-month').value==='all'&&meta(ss[0]?.key)?.time_basis==='ytd'?'（累计值按年度重置）':'');
  $('chart-unit').textContent='单位：'+unit;$('legend').innerHTML=ss.map((s,i)=>'<span><i class="swatch" style="background:'+colors[i]+'"></i>'+esc(s.label)+'</span>').join('');
  chartPoints=[];
  if(!all.length){ctx.fillStyle='#8190a0';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('当前范围暂无可展示数据',W/2,H/2);return;}
@@ -129,13 +130,13 @@ function drawChart(){
  const y=v=>T+h*(hi-v)/(hi-lo);const x=i=>L+(points.length===1?w/2:w*i/Math.max(1,points.length-1));
  ctx.font='11px system-ui';ctx.textBaseline='middle';for(let v=lo,j=0;v<=hi+step*.001&&j<10;v+=step,j++){const py=y(v);ctx.strokeStyle=v===0?'#b7c5d4':'#e8edf3';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,py);ctx.lineTo(W-R,py);ctx.stroke();ctx.fillStyle='#718096';ctx.textAlign='right';ctx.fillText(fmt(Math.round(v*100)/100),L-8,py);}
  let last=-100;points.forEach((p,i)=>{const px=x(i);if((i===0||i===points.length-1||p.slice(5,7)==='02'||points.length<=12)&&px-last>55){ctx.fillStyle='#75859a';ctx.textAlign='center';ctx.fillText(p.slice(0,7),px,H-13);last=px;}});
- series.forEach((s,idx)=>{ctx.strokeStyle=colors[idx];ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.beginPath();let begun=false;s.forEach((v,i)=>{if(v===null){begun=false;return;}const xx=x(i),yy=y(v);if(!begun){ctx.moveTo(xx,yy);begun=true;}else ctx.lineTo(xx,yy);});ctx.stroke();s.forEach((v,i)=>{if(v!==null&&(points.length<=14||i===points.length-1)){ctx.fillStyle=colors[idx];ctx.beginPath();ctx.arc(x(i),y(v),3,0,Math.PI*2);ctx.fill();}});});
+ series.forEach((s,idx)=>{ctx.strokeStyle=colors[idx];ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.beginPath();let begun=false;s.forEach((v,i)=>{if(v===null){begun=false;return;}if(i>0&&mode==='reported'&&meta(ss[idx].key)?.time_basis==='ytd'&&$('same-month').value==='all'&&points[i].slice(0,4)!==points[i-1].slice(0,4))begun=false;const xx=x(i),yy=y(v);if(!begun){ctx.moveTo(xx,yy);begun=true;}else ctx.lineTo(xx,yy);});ctx.stroke();s.forEach((v,i)=>{if(v!==null&&(points.length<=14||i===points.length-1)){ctx.fillStyle=colors[idx];ctx.beginPath();ctx.arc(x(i),y(v),3,0,Math.PI*2);ctx.fill();}});});
  chartPoints=points.map((p,i)=>({x:x(i),p,vals:ss.map((s,j)=>({label:s.label,v:series[j][i]}))}));
 }
 $('chart').addEventListener('pointermove',e=>{if(!chartPoints.length)return;const r=e.currentTarget.getBoundingClientRect(),p=chartPoints.reduce((a,b)=>Math.abs(a.x-(e.clientX-r.left))<Math.abs(b.x-(e.clientX-r.left))?a:b);const t=$('tooltip');t.innerHTML='<b>'+esc(dateLabel(p.p))+'</b><div>'+p.vals.map(v=>esc(v.label)+'：'+(mode==='yoy'?pct(v.v):fmt(v.v))).join('<br>')+'</div>';t.style.display='block';t.style.left=Math.max(5,Math.min(r.width-210,p.x+8))+'px';t.style.top='20px';});$('chart').addEventListener('pointerleave',()=>$('tooltip').style.display='none');
 document.querySelectorAll('.nav-button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
 $('period').onchange=()=>{active=$('period').value;if(from>active.slice(0,4)){from=active.slice(0,4);$('from').value=from;}render();};
-$('from').onchange=()=>{from=$('from').value;if(from>active.slice(0,4)){active=periods.filter(p=>p.slice(0,4)===from).at(-1);$('period').value=active;}render();};$('property').onchange=render;$('metric').onchange=render;
+$('from').onchange=()=>{from=$('from').value;if(from>active.slice(0,4)){active=periods.filter(p=>p.slice(0,4)===from).at(-1);$('period').value=active;}render();};$('property').onchange=render;$('metric').onchange=render;$('same-month').onchange=render;
 document.querySelectorAll('#basis button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render();});$('toggle-history').onclick=()=>{expanded=!expanded;updateHistory();};
 $('download').onclick=()=>{const ss=selections(),headers=['统计期',...ss.map(s=>s.label+'_'+(mode==='yoy'?'官方同比%':mode==='monthly'?'当月推算':'官方值')+'_'+(mode==='yoy'?'%':meta(s.key)?.unit)),...ss.map(s=>s.label+'_原文'),...ss.map(s=>s.label+'_上期原文')];const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';const body='\ufeff'+[headers,...rowsCache].map(r=>r.map(quote).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([body],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='房地产市场_'+page+'_'+active+'_'+mode+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 window.addEventListener('resize',()=>{if(active)drawChart();});
