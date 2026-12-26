@@ -1,0 +1,844 @@
+[
+  {
+    "source_url": "https://www.stats.gov.cn/sj/sjjd/202302/t20230202_1896939.html",
+    "table_title": "国家统计局投资司高级统计师李皎解读2015年7月份房地产数据（官方解读直接披露数值，非完整表1）",
+    "published_at": "2015-08-12",
+    "period_end": "2015-07-31",
+    "sha256": "f6eeddab081a29ca386830aad451224815194d44d3be80916eb46af42a3c8e76",
+    "records": [
+      {
+        "code": "nbs_re_investment",
+        "label": "房地产开发投资",
+        "unit": "亿元",
+        "val": "52562",
+        "yoy": "4.3"
+      },
+      {
+        "code": "nbs_re_investment_residential",
+        "label": "住宅开发投资",
+        "unit": "亿元",
+        "val": "35380",
+        "yoy": "3.0"
+      },
+      {
+        "code": "nbs_re_sales_area",
+        "label": "商品房销售面积",
+        "unit": "万平方米",
+        "val": "59914",
+        "yoy": "6.1"
+      },
+      {
+        "code": "nbs_re_sales_value",
+        "label": "商品房销售额",
+        "unit": "亿元",
+        "val": "41171",
+        "yoy": "13.4"
+      },
+      {
+        "code": "nbs_re_sales_area_residential",
+        "label": "住宅销售面积",
+        "unit": "万平方米",
+        "val": "53009",
+        "yoy": "6.9"
+      },
+      {
+        "code": "nbs_re_sales_value_residential",
+        "label": "住宅销售额",
+        "unit": "亿元",
+        "val": "34884",
+        "yoy": "16.8"
+      },
+      {
+        "code": "nbs_re_funding",
+        "label": "房地产开发企业到位资金",
+        "unit": "亿元",
+        "val": "69301",
+        "yoy": "0.5"
+      }
+    ],
+    "partial": true
+  },
+  {
+    "source_url": "https://app.www.gov.cn/govdata/gov/201803/14/421448/picture_237594@2x.jpg",
+    "table_title": "2018年1-2月份全国房地产开发投资和销售情况（中国政府网转载国家统计局表1图件）",
+    "published_at": "2018-03-14",
+    "period_end": "2018-02-28",
+    "sha256": "952629ee3bd9a57b9c54448763a9776cf51dbda53f1e308b64f37c59c742abbe",
+    "records": [
+      {
+        "code": "nbs_re_investment",
+        "label": "房地产开发投资(亿元)",
+        "unit": "亿元",
+        "val": "10831",
+        "yoy": "9.9"
+      },
+      {
+        "code": "nbs_re_investment_residential",
+        "label": "其中:住宅",
+        "unit": "亿元",
+        "val": "7379",
+        "yoy": "12.3"
+      },
+      {
+        "code": "nbs_re_investment_office",
+        "label": "办公楼",
+        "unit": "亿元",
+        "val": "653",
+        "yoy": "-0.2"
+      },
+      {
+        "code": "nbs_re_investment_commercial",
+        "label": "商业营业用房",
+        "unit": "亿元",
+        "val": "1445",
+        "yoy": "-4.8"
+      },
+      {
+        "code": "nbs_re_construction",
+        "label": "房屋施工面积(万平方米)",
+        "unit": "万平方米",
+        "val": "632002",
+        "yoy": "1.5"
+      },
+      {
+        "code": "nbs_re_construction_residential",
+        "label": "其中:住宅",
+        "unit": "万平方米",
+        "val": "430669",
+        "yoy": "1.8"
+      },
+      {
+        "code": "nbs_re_construction_office",
+        "label": "办公楼",
+        "unit": "万平方米",
+        "val": "30381",
+        "yoy": "0.5"
+      },
+      {
+        "code": "nbs_re_construction_commercial",
+        "label": "商业营业用房",
+        "unit": "万平方米",
+        "val": "85273",
+        "yoy": "-3.0"
+      },
+      {
+        "code": "nbs_re_starts",
+        "label": "房屋新开工面积(万平方米)",
+        "unit": "万平方米",
+        "val": "17746",
+        "yoy": "2.9"
+      },
+      {
+        "code": "nbs_re_starts_residential",
+        "label": "其中:住宅",
+        "unit": "万平方米",
+        "val": "13032",
+        "yoy": "5.0"
+      },
+      {
+        "code": "nbs_re_starts_office",
+        "label": "办公楼",
+        "unit": "万平方米",
+        "val": "524",
+        "yoy": "-16.4"
+      },
+      {
+        "code": "nbs_re_starts_commercial",
+        "label": "商业营业用房",
+        "unit": "万平方米",
+        "val": "1821",
+        "yoy": "-15.8"
+      },
+      {
+        "code": "nbs_re_completions",
+        "label": "房屋竣工面积(万平方米)",
+        "unit": "万平方米",
+        "val": "14184",
+        "yoy": "-12.1"
+      },
+      {
+        "code": "nbs_re_completions_residential",
+        "label": "其中:住宅",
+        "unit": "万平方米",
+        "val": "9682",
+        "yoy": "-17.1"
+      },
+      {
+        "code": "nbs_re_completions_office",
+        "label": "办公楼",
+        "unit": "万平方米",
+        "val": "611",
+        "yoy": "-9.3"
+      },
+      {
+        "code": "nbs_re_completions_commercial",
+        "label": "商业营业用房",
+        "unit": "万平方米",
+        "val": "1878",
+        "yoy": "1.0"
+      },
+      {
+        "code": "nbs_re_land_purchase_area",
+        "label": "土地购置面积(万平方米)",
+        "unit": "万平方米",
+        "val": "2345",
+        "yoy": "-1.2"
+      },
+      {
+        "code": "nbs_re_land_purchase_value",
+        "label": "土地成交价款(亿元)",
+        "unit": "亿元",
+        "val": "794",
+        "yoy": "0.0"
+      },
+      {
+        "code": "nbs_re_sales_area",
+        "label": "商品房销售面积(万平方米)",
+        "unit": "万平方米",
+        "val": "14633",
+        "yoy": "4.1"
+      },
+      {
+        "code": "nbs_re_sales_area_residential",
+        "label": "其中:住宅",
+        "unit": "万平方米",
+        "val": "12727",
+        "yoy": "2.3"
+      },
+      {
+        "code": "nbs_re_sales_area_office",
+        "label": "办公楼",
+        "unit": "万平方米",
+        "val": "381",
+        "yoy": "12.0"
+      },
+      {
+        "code": "nbs_re_sales_area_commercial",
+        "label": "商业营业用房",
+        "unit": "万平方米",
+        "val": "970",
+        "yoy": "14.6"
+      },
+      {
+        "code": "nbs_re_sales_value",
+        "label": "商品房销售额(亿元)",
+        "unit": "亿元",
+        "val": "12454",
+        "yoy": "15.3"
+      },
+      {
+        "code": "nbs_re_sales_value_residential",
+        "label": "其中:住宅",
+        "unit": "亿元",
+        "val": "10553",
+        "yoy": "15.7"
+      },
+      {
+        "code": "nbs_re_sales_value_office",
+        "label": "办公楼",
+        "unit": "亿元",
+        "val": "539",
+        "yoy": "11.1"
+      },
+      {
+        "code": "nbs_re_sales_value_commercial",
+        "label": "商业营业用房",
+        "unit": "亿元",
+        "val": "1058",
+        "yoy": "11.4"
+      },
+      {
+        "code": "nbs_re_inventory",
+        "label": "商品房待售面积(万平方米)",
+        "unit": "万平方米",
+        "val": "58468",
+        "yoy": "-17.1"
+      },
+      {
+        "code": "nbs_re_inventory_residential",
+        "label": "其中:住宅",
+        "unit": "万平方米",
+        "val": "30121",
+        "yoy": "-26.0"
+      },
+      {
+        "code": "nbs_re_inventory_office",
+        "label": "办公楼",
+        "unit": "万平方米",
+        "val": "3594",
+        "yoy": "-5.1"
+      },
+      {
+        "code": "nbs_re_inventory_commercial",
+        "label": "商业营业用房",
+        "unit": "万平方米",
+        "val": "14842",
+        "yoy": "-7.8"
+      },
+      {
+        "code": "nbs_re_funding",
+        "label": "房地产开发企业到位资金(亿元)",
+        "unit": "亿元",
+        "val": "23988",
+        "yoy": "4.8"
+      },
+      {
+        "code": "nbs_re_funding_domestic_loans",
+        "label": "其中:国内贷款",
+        "unit": "亿元",
+        "val": "5001",
+        "yoy": "0.3"
+      },
+      {
+        "code": "nbs_re_funding_foreign_capital",
+        "label": "利用外资",
+        "unit": "亿元",
+        "val": "12",
+        "yoy": "-74.8"
+      },
+      {
+        "code": "nbs_re_funding_self_raised",
+        "label": "自筹资金",
+        "unit": "亿元",
+        "val": "7390",
+        "yoy": "7.2"
+      },
+      {
+        "code": "nbs_re_funding_deposits",
+        "label": "定金及预收款",
+        "unit": "亿元",
+        "val": "6976",
+        "yoy": "14.2"
+      },
+      {
+        "code": "nbs_re_funding_mortgages",
+        "label": "个人按揭贷款",
+        "unit": "亿元",
+        "val": "3247",
+        "yoy": "-4.3"
+      }
+    ]
+  },
+  {
+    "source_url": "https://app.www.gov.cn/govdata/gov/201805/15/424294/picture_241876@2x.jpg",
+    "table_title": "2018年1-4月份全国房地产开发投资和销售情况（中国政府网转载国家统计局表1图件）",
+    "published_at": "2018-05-15",
+    "period_end": "2018-04-30",
+    "sha256": "a614d35960f7cb6e7204cc8d60b3c1c253660054ce0f2cf4096eb6f3737952c4",
+    "records": [
+      {
+        "code": "nbs_re_investment",
+        "label": "房地产开发投资(亿元)",
+        "unit": "亿元",
+        "val": "30592",
+        "yoy": "10.3"
+      },
+      {
+        "code": "nbs_re_investment_residential",
+        "label": "其中:住宅",
+        "unit": "亿元",
+        "val": "21331",
+        "yoy": "14.2"
+      },
+      {
+        "code": "nbs_re_investment_office",
+        "label": "办公楼",
+        "unit": "亿元",
+        "val": "1646",
+        "yoy": "-5.1"
+      },
+      {
+        "code": "nbs_re_investment_commercial",
+        "label": "商业营业用房",
+        "unit": "亿元",
+        "val": "3893",
+        "yoy": "-7.8"
+      },
+      {
+        "code": "nbs_re_construction",
+        "label": "房屋施工面积(万平方米)",
+        "unit": "万平方米",
+        "val": "664410",
+        "yoy": "1.6"
+      },
+      {
+        "code": "nbs_re_construction_residential",
+        "label": "其中:住宅",
+        "unit": "万平方米",
+        "val": "454589",
+        "yoy": "2.0"
+      },
+      {
+        "code": "nbs_re_construction_office",
+        "label": "办公楼",
+        "unit": "万平方米",
+        "val": "31271",
+        "yoy": "-0.3"
+      },
+      {
+        "code": "nbs_re_construction_commercial",
+        "label": "商业营业用房",
+        "unit": "万平方米",
+        "val": "88252",
+        "yoy": "-3.3"
+      },
+      {
+        "code": "nbs_re_starts",
+        "label": "房屋新开工面积(万平方米)",
+        "unit": "万平方米",
+        "val": "51779",
+        "yoy": "7.3"
+      },
+      {
+        "code": "nbs_re_starts_residential",
+        "label": "其中:住宅",
+        "unit": "万平方米",
+        "val": "38079",
+        "yoy": "9.4"
+      },
+      {
+        "code": "nbs_re_starts_office",
+        "label": "办公楼",
+        "unit": "万平方米",
+        "val": "1522",
+        "yoy": "-11.0"
+      },
+      {
+        "code": "nbs_re_starts_commercial",
+        "label": "商业营业用房",
+        "unit": "万平方米",
+        "val": "5147",
+        "yoy": "-9.3"
+      },
+      {
+        "code": "nbs_re_completions",
+        "label": "房屋竣工面积(万平方米)",
+        "unit": "万平方米",
+        "val": "25151",
+        "yoy": "-10.7"
+      },
+      {
+        "code": "nbs_re_completions_residential",
+        "label": "其中:住宅",
+        "unit": "万平方米",
+        "val": "17338",
+        "yoy": "-13.8"
+      },
+      {
+        "code": "nbs_re_completions_office",
+        "label": "办公楼",
+        "unit": "万平方米",
+        "val": "1102",
+        "yoy": "-1.4"
+      },
+      {
+        "code": "nbs_re_completions_commercial",
+        "label": "商业营业用房",
+        "unit": "万平方米",
+        "val": "3252",
+        "yoy": "-10.3"
+      },
+      {
+        "code": "nbs_re_land_purchase_area",
+        "label": "土地购置面积(万平方米)",
+        "unit": "万平方米",
+        "val": "5412",
+        "yoy": "-2.1"
+      },
+      {
+        "code": "nbs_re_land_purchase_value",
+        "label": "土地成交价款(亿元)",
+        "unit": "亿元",
+        "val": "2391",
+        "yoy": "13.6"
+      },
+      {
+        "code": "nbs_re_sales_area",
+        "label": "商品房销售面积(万平方米)",
+        "unit": "万平方米",
+        "val": "42192",
+        "yoy": "1.3"
+      },
+      {
+        "code": "nbs_re_sales_area_residential",
+        "label": "其中:住宅",
+        "unit": "万平方米",
+        "val": "36667",
+        "yoy": "0.4"
+      },
+      {
+        "code": "nbs_re_sales_area_office",
+        "label": "办公楼",
+        "unit": "万平方米",
+        "val": "1079",
+        "yoy": "-4.3"
+      },
+      {
+        "code": "nbs_re_sales_area_commercial",
+        "label": "商业营业用房",
+        "unit": "万平方米",
+        "val": "2828",
+        "yoy": "7.0"
+      },
+      {
+        "code": "nbs_re_sales_value",
+        "label": "商品房销售额(亿元)",
+        "unit": "亿元",
+        "val": "36222",
+        "yoy": "9.0"
+      },
+      {
+        "code": "nbs_re_sales_value_residential",
+        "label": "其中:住宅",
+        "unit": "亿元",
+        "val": "30614",
+        "yoy": "9.5"
+      },
+      {
+        "code": "nbs_re_sales_value_office",
+        "label": "办公楼",
+        "unit": "亿元",
+        "val": "1599",
+        "yoy": "-3.2"
+      },
+      {
+        "code": "nbs_re_sales_value_commercial",
+        "label": "商业营业用房",
+        "unit": "亿元",
+        "val": "3097",
+        "yoy": "7.5"
+      },
+      {
+        "code": "nbs_re_inventory",
+        "label": "商品房待售面积(万平方米)",
+        "unit": "万平方米",
+        "val": "56687",
+        "yoy": "-16.0"
+      },
+      {
+        "code": "nbs_re_inventory_residential",
+        "label": "其中:住宅",
+        "unit": "万平方米",
+        "val": "28522",
+        "yoy": "-24.5"
+      },
+      {
+        "code": "nbs_re_inventory_office",
+        "label": "办公楼",
+        "unit": "万平方米",
+        "val": "3613",
+        "yoy": "-3.8"
+      },
+      {
+        "code": "nbs_re_inventory_commercial",
+        "label": "商业营业用房",
+        "unit": "万平方米",
+        "val": "14715",
+        "yoy": "-8.1"
+      },
+      {
+        "code": "nbs_re_funding",
+        "label": "房地产开发企业到位资金(亿元)",
+        "unit": "亿元",
+        "val": "48192",
+        "yoy": "2.1"
+      },
+      {
+        "code": "nbs_re_funding_domestic_loans",
+        "label": "其中:国内贷款",
+        "unit": "亿元",
+        "val": "8637",
+        "yoy": "-1.6"
+      },
+      {
+        "code": "nbs_re_funding_foreign_capital",
+        "label": "利用外资",
+        "unit": "亿元",
+        "val": "17",
+        "yoy": "-77.6"
+      },
+      {
+        "code": "nbs_re_funding_self_raised",
+        "label": "自筹资金",
+        "unit": "亿元",
+        "val": "14894",
+        "yoy": "4.8"
+      },
+      {
+        "code": "nbs_re_funding_deposits",
+        "label": "定金及预收款",
+        "unit": "亿元",
+        "val": "14987",
+        "yoy": "8.3"
+      },
+      {
+        "code": "nbs_re_funding_mortgages",
+        "label": "个人按揭贷款",
+        "unit": "亿元",
+        "val": "7148",
+        "yoy": "-6.7"
+      }
+    ]
+  },
+  {
+    "source_url": "https://app.www.gov.cn/govdata/gov/201806/14/425696/picture_243682@2x.jpg",
+    "table_title": "2018年1-5月份全国房地产开发投资和销售情况（中国政府网转载国家统计局表1图件）",
+    "published_at": "2018-06-14",
+    "period_end": "2018-05-31",
+    "sha256": "c8cc9ca7ea500782c362692cf83155e30e8509e024c6900f7d3635e8c958670c",
+    "records": [
+      {
+        "code": "nbs_re_investment",
+        "label": "房地产开发投资(亿元)",
+        "unit": "亿元",
+        "val": "41420",
+        "yoy": "10.2"
+      },
+      {
+        "code": "nbs_re_investment_residential",
+        "label": "其中:住宅",
+        "unit": "亿元",
+        "val": "29037",
+        "yoy": "14.2"
+      },
+      {
+        "code": "nbs_re_investment_office",
+        "label": "办公楼",
+        "unit": "亿元",
+        "val": "2185",
+        "yoy": "-7.8"
+      },
+      {
+        "code": "nbs_re_investment_commercial",
+        "label": "商业营业用房",
+        "unit": "亿元",
+        "val": "5150",
+        "yoy": "-9.3"
+      },
+      {
+        "code": "nbs_re_construction",
+        "label": "房屋施工面积(万平方米)",
+        "unit": "万平方米",
+        "val": "684991",
+        "yoy": "2.0"
+      },
+      {
+        "code": "nbs_re_construction_residential",
+        "label": "其中:住宅",
+        "unit": "万平方米",
+        "val": "469770",
+        "yoy": "2.5"
+      },
+      {
+        "code": "nbs_re_construction_office",
+        "label": "办公楼",
+        "unit": "万平方米",
+        "val": "31806",
+        "yoy": "-0.7"
+      },
+      {
+        "code": "nbs_re_construction_commercial",
+        "label": "商业营业用房",
+        "unit": "万平方米",
+        "val": "90146",
+        "yoy": "-3.4"
+      },
+      {
+        "code": "nbs_re_starts",
+        "label": "房屋新开工面积(万平方米)",
+        "unit": "万平方米",
+        "val": "72190",
+        "yoy": "10.8"
+      },
+      {
+        "code": "nbs_re_starts_residential",
+        "label": "其中:住宅",
+        "unit": "万平方米",
+        "val": "53098",
+        "yoy": "13.2"
+      },
+      {
+        "code": "nbs_re_starts_office",
+        "label": "办公楼",
+        "unit": "万平方米",
+        "val": "2086",
+        "yoy": "-8.2"
+      },
+      {
+        "code": "nbs_re_starts_commercial",
+        "label": "商业营业用房",
+        "unit": "万平方米",
+        "val": "6994",
+        "yoy": "-8.8"
+      },
+      {
+        "code": "nbs_re_completions",
+        "label": "房屋竣工面积(万平方米)",
+        "unit": "万平方米",
+        "val": "30484",
+        "yoy": "-10.1"
+      },
+      {
+        "code": "nbs_re_completions_residential",
+        "label": "其中:住宅",
+        "unit": "万平方米",
+        "val": "21138",
+        "yoy": "-12.8"
+      },
+      {
+        "code": "nbs_re_completions_office",
+        "label": "办公楼",
+        "unit": "万平方米",
+        "val": "1312",
+        "yoy": "1.9"
+      },
+      {
+        "code": "nbs_re_completions_commercial",
+        "label": "商业营业用房",
+        "unit": "万平方米",
+        "val": "3954",
+        "yoy": "-8.4"
+      },
+      {
+        "code": "nbs_re_land_purchase_area",
+        "label": "土地购置面积(万平方米)",
+        "unit": "万平方米",
+        "val": "7742",
+        "yoy": "2.1"
+      },
+      {
+        "code": "nbs_re_land_purchase_value",
+        "label": "土地成交价款(亿元)",
+        "unit": "亿元",
+        "val": "3522",
+        "yoy": "16.0"
+      },
+      {
+        "code": "nbs_re_sales_area",
+        "label": "商品房销售面积(万平方米)",
+        "unit": "万平方米",
+        "val": "56409",
+        "yoy": "2.9"
+      },
+      {
+        "code": "nbs_re_sales_area_residential",
+        "label": "其中:住宅",
+        "unit": "万平方米",
+        "val": "49066",
+        "yoy": "2.3"
+      },
+      {
+        "code": "nbs_re_sales_area_office",
+        "label": "办公楼",
+        "unit": "万平方米",
+        "val": "1424",
+        "yoy": "-3.5"
+      },
+      {
+        "code": "nbs_re_sales_area_commercial",
+        "label": "商业营业用房",
+        "unit": "万平方米",
+        "val": "3779",
+        "yoy": "5.8"
+      },
+      {
+        "code": "nbs_re_sales_value",
+        "label": "商品房销售额(亿元)",
+        "unit": "亿元",
+        "val": "48778",
+        "yoy": "11.8"
+      },
+      {
+        "code": "nbs_re_sales_value_residential",
+        "label": "其中:住宅",
+        "unit": "亿元",
+        "val": "41350",
+        "yoy": "12.8"
+      },
+      {
+        "code": "nbs_re_sales_value_office",
+        "label": "办公楼",
+        "unit": "亿元",
+        "val": "2095",
+        "yoy": "-1.1"
+      },
+      {
+        "code": "nbs_re_sales_value_commercial",
+        "label": "商业营业用房",
+        "unit": "亿元",
+        "val": "4135",
+        "yoy": "6.5"
+      },
+      {
+        "code": "nbs_re_inventory",
+        "label": "商品房待售面积(万平方米)",
+        "unit": "万平方米",
+        "val": "56010",
+        "yoy": "-15.2"
+      },
+      {
+        "code": "nbs_re_inventory_residential",
+        "label": "其中:住宅",
+        "unit": "万平方米",
+        "val": "28056",
+        "yoy": "-23.1"
+      },
+      {
+        "code": "nbs_re_inventory_office",
+        "label": "办公楼",
+        "unit": "万平方米",
+        "val": "3645",
+        "yoy": "-1.6"
+      },
+      {
+        "code": "nbs_re_inventory_commercial",
+        "label": "商业营业用房",
+        "unit": "万平方米",
+        "val": "14519",
+        "yoy": "-8.8"
+      },
+      {
+        "code": "nbs_re_funding",
+        "label": "房地产开发企业到位资金(亿元)",
+        "unit": "亿元",
+        "val": "62003",
+        "yoy": "5.1"
+      },
+      {
+        "code": "nbs_re_funding_domestic_loans",
+        "label": "其中:国内贷款",
+        "unit": "亿元",
+        "val": "10201",
+        "yoy": "-2.8"
+      },
+      {
+        "code": "nbs_re_funding_foreign_capital",
+        "label": "利用外资",
+        "unit": "亿元",
+        "val": "21",
+        "yoy": "-76.2"
+      },
+      {
+        "code": "nbs_re_funding_self_raised",
+        "label": "自筹资金",
+        "unit": "亿元",
+        "val": "19473",
+        "yoy": "8.1"
+      },
+      {
+        "code": "nbs_re_funding_deposits",
+        "label": "定金及预收款",
+        "unit": "亿元",
+        "val": "20122",
+        "yoy": "12.7"
+      },
+      {
+        "code": "nbs_re_funding_mortgages",
+        "label": "个人按揭贷款",
+        "unit": "亿元",
+        "val": "9250",
+        "yoy": "-3.6"
+      }
+    ]
+  }
+]

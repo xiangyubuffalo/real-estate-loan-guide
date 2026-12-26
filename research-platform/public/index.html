@@ -16,7 +16,7 @@
 <button class="nav-button" data-page="secondhand"><span class="nav-icon">↔</span>二手房交易</button>
 <button class="nav-button" data-page="funding"><span class="nav-icon">◎</span>开发资金</button>
 <button class="nav-button" data-page="land"><span class="nav-icon">▧</span>土地购置（历史）</button>
-</nav><div class="nav-caption">金融与研究</div><nav class="nav"><a class="nav-button" href="finance.html" style="text-decoration:none"><span class="nav-icon">◉</span>房地产金融</a><a class="nav-button" href="finance.html#policy" style="text-decoration:none"><span class="nav-icon">▤</span>政策效果分析</a></nav><div class="side-bottom">官方数据 · 全国口径<br><a href="https://www.stats.gov.cn/sj/zxfb/" target="_blank" rel="noopener">国家统计局原始发布 ↗</a><br><a href="https://github.com/xiangyubuffalo/real-estate-loan-guide" target="_blank" rel="noopener">项目与采集代码 ↗</a></div></aside>
+</nav><div class="nav-caption">金融与研究</div><nav class="nav"><a class="nav-button" href="finance.html" style="text-decoration:none"><span class="nav-icon">◉</span>房地产金融</a><a class="nav-button" href="finance.html#policy" style="text-decoration:none"><span class="nav-icon">▤</span>政策效果分析</a><a class="nav-button" href="policy.html" style="text-decoration:none"><span class="nav-icon">▣</span>政策数据库</a></nav><div class="side-bottom">官方数据 · 全国口径<br><a href="https://www.stats.gov.cn/sj/zxfb/" target="_blank" rel="noopener">国家统计局原始发布 ↗</a><br><a href="https://github.com/xiangyubuffalo/real-estate-loan-guide" target="_blank" rel="noopener">项目与采集代码 ↗</a></div></aside>
 <main class="main"><header class="top"><div class="crumb">研究平台 / <b id="crumb">市场总览</b></div><div class="source-badge"><span class="dot"></span>国家统计局 · 全国</div></header>
 <div class="wrap"><div class="hero"><div><h1 id="title">房地产市场总览</h1><p id="subtitle">开发投资、供给、成交与资金的全国月度监测</p></div><div class="status"><strong id="latest">读取数据中</strong><span id="check">连接官方历史数据库</span></div></div>
 <div id="error" class="err hidden" role="alert"></div><div id="loading" class="panel loading">正在读取经核验的研究数据库，免费服务首次访问可能需要一些时间…</div>
@@ -43,7 +43,7 @@ const pages={
  property:{title:'物业细分市场',subtitle:'对比住宅、办公楼及商业营业用房的开发、销售和库存',metrics:core.slice(0,7),default:'sales_area',cards:['residential','office','commercial']},
  secondhand:{title:'二手房交易',subtitle:'城镇二手房网签合同面积与新建商品房成交面积对比',metrics:[['secondhand_area','二手房与新房成交面积']],default:'secondhand_area',cards:['secondhand_area','sales_area']},
  funding:{title:'房地产开发资金',subtitle:'开发企业资金来源与到位资金变化',metrics:funding,default:'funding',cards:['funding','funding_domestic_loans','funding_deposits','funding_mortgages']},
- land:{title:'土地购置历史数据',subtitle:'国家统计局2022年房地产月报披露的土地购置面积和成交价款',metrics:land,default:'land_purchase_area',cards:['land_purchase_area','land_purchase_value']}
+ land:{title:'土地购置历史数据',subtitle:'国家统计局2015—2022年房地产月报披露的土地购置面积和成交价款',metrics:land,default:'land_purchase_area',cards:['land_purchase_area','land_purchase_value']}
 };
 const colors=['#2068a5','#14998b','#da8333','#7963ba'];let page='overview',mode='reported',metrics=new Map(),byPeriod=new Map(),periods=[],active='',from='',expanded=false,chartPoints=[],rowsCache=[];
 const $=id=>document.getElementById(id);
@@ -57,7 +57,7 @@ const meta=k=>metrics.get(P+k);
 const displayName=k=>[...core,...funding,...land,['secondhand_area','二手房交易网签面积']].find(x=>x[0]===k)?.[1]||meta(k)?.name||k;
 const basisLabel=k=>meta(k)?.time_basis==='period_end'?'期末值':k.startsWith('construction')?'累计施工面积':'年内累计';
 const amount=(r,m=mode)=>m==='monthly'?num(r?.monthly):m==='yoy'?num(r?.yoy):num(r?.value);
-const source=r=>r?.source&&/^https:\/\/www\.stats\.gov\.cn\//.test(r.source)?'<a href="'+esc(r.source)+'" target="_blank" rel="noopener">原文 ↗</a>':'—';
+const source=r=>r?.source&&/^https:\/\/(www\.stats\.gov\.cn|app\.www\.gov\.cn)\//.test(r.source)?'<a href="'+esc(r.source)+'" target="_blank" rel="noopener">原文 ↗</a>':'—';
 const quality=v=>Number(v)>0?'positive':Number(v)<0?'negative':'';
 function selections(){const k=$('metric').value||pages[page].default;if(page==='property'){const p=$('property').value;return (p==='all'?prop:prop.filter(x=>x[0]===p)).map(([id,label])=>({key:k+'_'+id,label}));}if(page==='secondhand')return [{key:'secondhand_area',label:'二手房网签'},{key:'sales_area',label:'新建商品房销售'}];return [{key:k,label:displayName(k)}];}
 function setPage(next){
@@ -66,7 +66,7 @@ function setPage(next){
  $('crumb').textContent=document.querySelector('.nav-button.active').textContent.trim().replace(/^[▦▥↔◎▧]\s*/,'');$('title').textContent=p.title;$('subtitle').textContent=p.subtitle;
  $('prop-filter').classList.toggle('hidden',page!=='property');
  $('metric').innerHTML=p.metrics.map(([k,v])=>'<option value="'+k+'">'+esc(v)+'</option>').join('');$('metric').value=p.default;
- if(periods.length){active=page==='land'?periods.filter(x=>get(x,'land_purchase_area')).at(-1)||periods.at(-1):periods.at(-1);from=page==='land'?'2022':periods[0].slice(0,4);$('period').value=active;$('from').value=from;render();}
+ if(periods.length){active=page==='land'?periods.filter(x=>get(x,'land_purchase_area')).at(-1)||periods.at(-1):periods.at(-1);from=page==='land'?'2015':periods[0].slice(0,4);$('period').value=active;$('from').value=from;render();}
 }
 function card(key,label,kpiKey=key,propType=''){
  const rec=get(active,key),m=meta(key),value=amount(rec), y=num(rec?.yoy);
@@ -96,7 +96,7 @@ function updateMatrix(){
  }else{
   const arr=page==='overview'?core:page==='funding'?funding:page==='land'?land:[['secondhand_area','二手房交易网签面积'],['sales_area','新建商品房销售面积']];
   makeTable($('matrix'),['指标','统计口径','官方公布值','单位','官方同比','当月推算','官方出处'],arr.map(([k,l])=>{const r=get(active,k);return [esc(l),esc(basisLabel(k)),fmt(num(r?.value)),esc(meta(k)?.unit||''),'<span class="'+quality(r?.yoy)+'">'+pct(num(r?.yoy))+'</span>',fmt(num(r?.monthly)),source(r)];}));
-  $('matrix-note').textContent='来源为国家统计局每期《全国房地产开发和销售情况》表1。同比为官方可比口径，不由平台重新计算。';
+  $('matrix-note').textContent='主要来源为国家统计局每期《全国房地产开发和销售情况》表1；2015年7月仅收录官方解读明确披露的7项。同比为官方可比口径，不由平台重新计算。';
  }
 }
 function trendPeriods(){return periods.filter(p=>p.slice(0,4)>=from&&p<=active&&($('same-month').value==='all'||p.slice(5,7)===$('same-month').value));}
@@ -111,7 +111,7 @@ function render(){
  if(!active)return;
  const ss=selections();if(mode==='monthly'&&ss.some(s=>!meta(s.key)?.additive))mode='reported';
  document.querySelectorAll('#basis button').forEach(b=>{b.classList.toggle('selected',b.dataset.mode===mode);b.disabled=b.dataset.mode==='monthly'&&ss.some(s=>!meta(s.key)?.additive);});
- const note=page==='secondhand'?'二手房网签面积：住建部提供的城镇二手房网签交易合同总面积，并非交易套数。2026年8月月报首次披露本平台所收录的该项，早期不填零；2026年1—8月累计值不能用于推算8月单月。':page==='land'?'本系列仅在已收录的2022年月报中披露；2023年及以后未在同一表中列示。不要将缺失值解释为零。':page==='property'?'按用途比较同一指标；住宅、办公楼和商业营业用房不是全部物业类型。':'';
+ const note=page==='secondhand'?'二手房网签面积：住建部提供的城镇二手房网签交易合同总面积，并非交易套数。2026年8月月报首次披露本平台所收录的该项，早期不填零；2026年1—8月累计值不能用于推算8月单月。':page==='land'?'历史土地购置系列覆盖2015—2022年；2023年及以后未在同一表中列示。不要将缺失值解释为零。2015年7月仅收录官方解读明确披露的指标。':page==='property'?'按用途比较同一指标；住宅、办公楼和商业营业用房不是全部物业类型。':'历史覆盖自2015年2月起；1—2月为统计局合并发布，2015年7月仅有7项官方解读数值，未披露项留空。';
  $('notice').classList.toggle('hidden',!note);$('notice').textContent=note;updateCards();updateMatrix();updateHistory();drawChart();
 }
 function drawChart(){

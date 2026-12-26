@@ -179,3 +179,44 @@ def finance_coverage():
                AND v.quality_status='passed' AND d.verification_status='verified'
               GROUP BY i.indicator_code,i.name_zh ORDER BY i.indicator_code""")
             return cur.fetchall()
+
+# Public source-backed policy catalogue. Pending metadata is labelled, revisions
+# are not silently promoted, and legal validity is not inferred from publication.
+POLICY_COLUMNS = """
+p.id,p.title,p.document_number,p.issuing_organization,p.category,
+p.issued_at,p.published_at,p.effective_at,p.current_status,p.review_status,
+p.document_type,v.id AS version_id,v.version_no,v.content_kind,
+v.review_status AS version_review_status,v.recorded_at,
+d.source_url,d.verification_status
+"""
+POLICY_JOINS = """
+FROM research.policies p
+JOIN research.policy_versions v ON v.policy_id=p.id AND v.is_current
+JOIN research.source_documents d ON d.id=v.source_document_id AND d.verification_status='verified'
+JOIN research.data_sources s ON s.id=d.source_id AND s.is_official
+JOIN research.regions r ON r.id=p.region_id AND r.adcode='100000'
+WHERE p.review_status IN ('approved','pending') AND v.review_status IN ('approved','pending')
+"""
+
+@app.get("/api/v1/policies")
+def policy_catalogue():
+    with pool.connection() as conn, conn.cursor() as cur:
+        cur.execute("SELECT "+POLICY_COLUMNS+",left(v.content_text,160) AS excerpt "+POLICY_JOINS+
+                    " ORDER BY coalesce(p.issued_at,p.published_at) DESC NULLS LAST,p.id DESC LIMIT 5000")
+        records=cur.fetchall()
+        cur.execute("""SELECT ir.ended_at,ir.status,ir.records_seen,ir.records_inserted
+          FROM research.ingestion_runs ir JOIN research.data_sources s ON s.id=ir.source_id
+          WHERE s.source_code='national_policy' ORDER BY ir.started_at DESC,ir.id DESC LIMIT 1""")
+        return {"policies":records,"last_run":cur.fetchone()}
+
+@app.get("/api/v1/policies/{policy_id}")
+def policy_detail(policy_id: int):
+    with pool.connection() as conn, conn.cursor() as cur:
+        cur.execute("SELECT "+POLICY_COLUMNS+",v.content_text,v.content_sha256 "+POLICY_JOINS+" AND p.id=%s",(policy_id,))
+        item=cur.fetchone()
+        if not item: raise HTTPException(404,"Policy not found")
+        cur.execute("""SELECT v.version_no,v.review_status,v.is_current,v.recorded_at,
+          v.content_sha256,v.content_kind,d.source_url FROM research.policy_versions v
+          JOIN research.source_documents d ON d.id=v.source_document_id AND d.verification_status='verified'
+          WHERE v.policy_id=%s ORDER BY v.version_no DESC""",(policy_id,))
+        return {**item,"versions":cur.fetchall()}

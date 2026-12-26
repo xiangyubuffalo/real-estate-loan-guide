@@ -1,0 +1,619 @@
+[
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1898730.html",
+    "table_title": "2015年1-2月份全国房地产开发和销售情况",
+    "published_at": "2015-03-11",
+    "period_end": "2015-02-28",
+    "sha256": "4e7f22538a0a2350261ee791aa460cb931149b40a7437205f2d099736bb4be46",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1898757.html",
+    "table_title": "2015年1-3月份全国房地产开发和销售情况",
+    "published_at": "2015-04-15",
+    "period_end": "2015-03-31",
+    "sha256": "1eb85617c14198918d184245c0b7a9bb0f6e8498f1c6f88ca895580d86a856a6",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1898783.html",
+    "table_title": "2015年1-4月份全国房地产开发和销售情况",
+    "published_at": "2015-05-13",
+    "period_end": "2015-04-30",
+    "sha256": "81b2b6ef80bb06e8139aba07389dae151e28e3accafe3dff19a83ed35bb60446",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1898814.html",
+    "table_title": "2015年1-5月份全国房地产开发和销售情况",
+    "published_at": "2015-06-11",
+    "period_end": "2015-05-31",
+    "sha256": "39ae9cdd417747adfa4dc21b5e15c17d913d80f9d499adaccea68d525d42d834",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1898847.html",
+    "table_title": "2015年1-6月份全国房地产开发和销售情况",
+    "published_at": "2015-07-15",
+    "period_end": "2015-06-30",
+    "sha256": "b8d79879841440a305d3632e9217331b1a94db90f5e6d2c96303402b10747ad0",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/sjjd/202302/t20230202_1896939.html",
+    "table_title": "国家统计局投资司高级统计师李皎解读2015年7月份房地产数据（官方解读直接披露数值，非完整表1）",
+    "published_at": "2015-08-12",
+    "period_end": "2015-07-31",
+    "sha256": "f6eeddab081a29ca386830aad451224815194d44d3be80916eb46af42a3c8e76",
+    "partial": true,
+    "count": 7
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1898905.html",
+    "table_title": "2015年1-8月份全国房地产开发投资和销售情况",
+    "published_at": "2015-09-13",
+    "period_end": "2015-08-31",
+    "sha256": "2c8a7c960e1e1812b68086828b60d908323592ac71d5fd789d21bc85a4c65204",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1898935.html",
+    "table_title": "2015年1-9月份全国房地产开发投资和销售情况",
+    "published_at": "2015-10-19",
+    "period_end": "2015-09-30",
+    "sha256": "e81e779ad77040bc2bf66c3286619a49cd41d33479fe724da16b7d28e7fc1a4c",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1898955.html",
+    "table_title": "2015年1-10月份全国房地产开发投资和销售情况",
+    "published_at": "2015-11-11",
+    "period_end": "2015-10-31",
+    "sha256": "5871282073a443469cadc5945ee8ad4902ca8d4f33f6103542886dafdc8a9c45",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1898988.html",
+    "table_title": "2015年1-11月份全国房地产开发投资和销售情况",
+    "published_at": "2015-12-12",
+    "period_end": "2015-11-30",
+    "sha256": "e8e50aaaa7379c9fd0b8e7a3b53c62d45ed952228a79e2628cf51f38318ea882",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899021.html",
+    "table_title": "2015年全国房地产开发投资和销售情况",
+    "published_at": "2016-01-19",
+    "period_end": "2015-12-31",
+    "sha256": "cb49e25fd42669bd7180a523bd2d5dae0dd5863f3e5fb8ae1a04e223480630bf",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899067.html",
+    "table_title": "2016年1-2月份全国房地产开发投资和销售情况",
+    "published_at": "2016-03-12",
+    "period_end": "2016-02-29",
+    "sha256": "db414675fa10b3e372afbeab270051579aa4eef106d869fa2b91e699ad708224",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899093.html",
+    "table_title": "2016年1-3月份全国房地产开发投资和销售情况",
+    "published_at": "2016-04-15",
+    "period_end": "2016-03-31",
+    "sha256": "2a89234b4dd64c0257d912da9f879d66f5cd8266114704c7b13f55dd2e7db6ab",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899122.html",
+    "table_title": "2016年1-4月份全国房地产开发投资和销售情况",
+    "published_at": "2016-05-14",
+    "period_end": "2016-04-30",
+    "sha256": "9cc1b32dcb87518056e39402e9fc1877949e6fdf651493b19f729c1ae0b82b4b",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899158.html",
+    "table_title": "2016年1-5月份全国房地产开发投资和销售情况",
+    "published_at": "2016-06-13",
+    "period_end": "2016-05-31",
+    "sha256": "5db412a0912e82fdd895cf07d9982fadc4addee6d35a64808313b8e0fb0142ee",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899191.html",
+    "table_title": "2016年1-6月份全国房地产开发投资和销售情况",
+    "published_at": "2016-07-15",
+    "period_end": "2016-06-30",
+    "sha256": "f109ec1f12eb1a9636d7221d7cda6e7c97c352b92808a4010e577ab5f17c2283",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899221.html",
+    "table_title": "2016年1-7月份全国房地产开发投资和销售情况",
+    "published_at": "2016-08-12",
+    "period_end": "2016-07-31",
+    "sha256": "5d58e48afe09bbd2adca82854025bf99a0f03424a84a7c05788148b2630813bc",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899259.html",
+    "table_title": "2016年1-8月份全国房地产开发投资和销售情况",
+    "published_at": "2016-09-13",
+    "period_end": "2016-08-31",
+    "sha256": "5bacc5b1021be2de821eacce73e2b49455f2f63ec6e5b26ab892db4e2e355fb8",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899291.html",
+    "table_title": "2016年1-9月份全国房地产开发投资和销售情况",
+    "published_at": "2016-10-19",
+    "period_end": "2016-09-30",
+    "sha256": "3ae53b4afa761d4f8c1501ae16ee024e30a1cba98f07bc7f13a71e08f990759e",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899331.html",
+    "table_title": "2016年1-10月份全国房地产开发投资和销售情况",
+    "published_at": "2016-11-14",
+    "period_end": "2016-10-31",
+    "sha256": "711c7a1e48de3b18d4d31cda49c8b9e0549abc2e3526f91b75bafcdf7f960402",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899360.html",
+    "table_title": "2016年1-11月份全国房地产开发投资和销售情况",
+    "published_at": "2016-12-13",
+    "period_end": "2016-11-30",
+    "sha256": "8892759ab0ff306d12c1581180ac8a4fbc47ba1e8cb9b0faaacd45fa153f3133",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899399.html",
+    "table_title": "2016年全国房地产开发投资和销售情况",
+    "published_at": "2017-01-20",
+    "period_end": "2016-12-31",
+    "sha256": "6316790bce77d035ac1cca8cf9f2cf4f278e4eb8cded96fdd11f0b32ea22cb33",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899445.html",
+    "table_title": "2017年1-2月份全国房地产开发投资和销售情况",
+    "published_at": "2017-03-14",
+    "period_end": "2017-02-28",
+    "sha256": "20c4471039844314f5e65c4bc72748cf14e236fb162406be99b5a637ea9f4920",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899474.html",
+    "table_title": "2017年1-3月份全国房地产开发投资和销售情况",
+    "published_at": "2017-04-17",
+    "period_end": "2017-03-31",
+    "sha256": "a978c5e59ef62bc290f3cdf7f39129982ea1e178d1551f0fb5b530860eec29d6",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899511.html",
+    "table_title": "2017年1-4月份全国房地产开发投资和销售情况",
+    "published_at": "2017-05-15",
+    "period_end": "2017-04-30",
+    "sha256": "3bd93b6d564b8c030ef5346aae707c6e334bcd64329924343fb3806c12a94e9f",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899546.html",
+    "table_title": "2017年1-5月份全国房地产开发投资和销售情况",
+    "published_at": "2017-06-14",
+    "period_end": "2017-05-31",
+    "sha256": "89fb596f6da06ea357964f998b9ec0480644bc5f47f846cf4cb1073a2a729652",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899580.html",
+    "table_title": "2017年1-6月份全国房地产开发投资和销售情况",
+    "published_at": "2017-07-17",
+    "period_end": "2017-06-30",
+    "sha256": "755c9033ad70c2b356b2ec768a968b74a151cbfb319e971def01305d9c4762a2",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899618.html",
+    "table_title": "2017年1-7月份全国房地产开发投资和销售情况",
+    "published_at": "2017-08-14",
+    "period_end": "2017-07-31",
+    "sha256": "f0dc611531711138476dc3ad2a08aa0ec6fad8a3f6410b71acbb6dd65f183132",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899652.html",
+    "table_title": "2017年1-8月份全国房地产开发投资和销售情况",
+    "published_at": "2017-09-14",
+    "period_end": "2017-08-31",
+    "sha256": "bcb3f30cdf824340b000621ebf3d2f147d4a515ea685cd16a8abf0d6ed1cb3eb",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899688.html",
+    "table_title": "2017年1-9月份全国房地产开发投资和销售情况",
+    "published_at": "2017-10-19",
+    "period_end": "2017-09-30",
+    "sha256": "f2094298eed768769f6ea11c75ab413f48adc3887c846af4706e6050f2694e6d",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899732.html",
+    "table_title": "2017年1-10月份全国房地产开发投资和销售情况",
+    "published_at": "2017-11-14",
+    "period_end": "2017-10-31",
+    "sha256": "2c856b059c6a4be3d9d223f90b773f3e7046291095520bc9ed2acc9f7c0b7953",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899768.html",
+    "table_title": "2017年1-11月份全国房地产开发投资和销售情况",
+    "published_at": "2017-12-14",
+    "period_end": "2017-11-30",
+    "sha256": "aa86de9d4d4d8cbb1093e1d841a3cc3b0ee8db66d15604a2817a769df5f5ddc7",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899818.html",
+    "table_title": "2017年全国房地产开发投资和销售情况",
+    "published_at": "2018-01-18",
+    "period_end": "2017-12-31",
+    "sha256": "96d51449d83a4c37793a2d21c26c10fa6b64ff1662c90d526dbb05dfd634900a",
+    "count": 36
+  },
+  {
+    "source_url": "https://app.www.gov.cn/govdata/gov/201803/14/421448/picture_237594@2x.jpg",
+    "table_title": "2018年1-2月份全国房地产开发投资和销售情况（中国政府网转载国家统计局表1图件）",
+    "published_at": "2018-03-14",
+    "period_end": "2018-02-28",
+    "sha256": "952629ee3bd9a57b9c54448763a9776cf51dbda53f1e308b64f37c59c742abbe",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899900.html",
+    "table_title": "2018年1-3月份全国房地产开发投资和销售情况",
+    "published_at": "2018-04-17",
+    "period_end": "2018-03-31",
+    "sha256": "5f929495a9fefd7f21ff2e056e298f748f974d5bf55e76e03a18e537f4c5449c",
+    "count": 36
+  },
+  {
+    "source_url": "https://app.www.gov.cn/govdata/gov/201805/15/424294/picture_241876@2x.jpg",
+    "table_title": "2018年1-4月份全国房地产开发投资和销售情况（中国政府网转载国家统计局表1图件）",
+    "published_at": "2018-05-15",
+    "period_end": "2018-04-30",
+    "sha256": "a614d35960f7cb6e7204cc8d60b3c1c253660054ce0f2cf4096eb6f3737952c4",
+    "count": 36
+  },
+  {
+    "source_url": "https://app.www.gov.cn/govdata/gov/201806/14/425696/picture_243682@2x.jpg",
+    "table_title": "2018年1-5月份全国房地产开发投资和销售情况（中国政府网转载国家统计局表1图件）",
+    "published_at": "2018-06-14",
+    "period_end": "2018-05-31",
+    "sha256": "c8cc9ca7ea500782c362692cf83155e30e8509e024c6900f7d3635e8c958670c",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1899989.html",
+    "table_title": "2018年1-6月份全国房地产开发投资和销售情况",
+    "published_at": "2018-07-16",
+    "period_end": "2018-06-30",
+    "sha256": "853055fb36c0db695778d85bbdb08017857a9181a429ad12ab8e32b198c6d27c",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900023.html",
+    "table_title": "2018年1-7月份全国房地产开发投资和销售情况",
+    "published_at": "2018-08-14",
+    "period_end": "2018-07-31",
+    "sha256": "a760f084fac570b3cbea5ee35d8ffd379e816b7e18eedb84e1e73553c84a1994",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900076.html",
+    "table_title": "2018年1-8月份全国房地产开发投资和销售情况",
+    "published_at": "2018-09-14",
+    "period_end": "2018-08-31",
+    "sha256": "4c6629ccfab4927a4917e931e91cfadc4ef4604f73a1354f81efdfb27a06dd61",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900104.html",
+    "table_title": "2018年1-9月份全国房地产开发投资和销售情况",
+    "published_at": "2018-10-19",
+    "period_end": "2018-09-30",
+    "sha256": "56b300cb2d552d70b6e8134b46519291a1ed7dea18bddc7b03e2131d7c3ad2b7",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900144.html",
+    "table_title": "2018年1-10月份全国房地产开发投资和销售情况",
+    "published_at": "2018-11-14",
+    "period_end": "2018-10-31",
+    "sha256": "2af48e923ca92a0e01e23634f17a5399d7eae11f70ce7f62c07dc621369162e9",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900168.html",
+    "table_title": "2018年1-11月份全国房地产开发投资和销售情况",
+    "published_at": "2018-12-14",
+    "period_end": "2018-11-30",
+    "sha256": "7b0b6fd9762aa11e6941832123f7f2b9c0564ef0b527f4cf2956cd4107e57c47",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900208.html",
+    "table_title": "2018年1-12月全国房地产开发投资和销售情况",
+    "published_at": "2019-01-21",
+    "period_end": "2018-12-31",
+    "sha256": "da52e2a6bf08a083b0eb314cb3589a9d6020d1b1432b26509db6cd9978cf94cb",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900253.html",
+    "table_title": "2019年1-2月份全国房地产开发投资和销售情况",
+    "published_at": "2019-03-14",
+    "period_end": "2019-02-28",
+    "sha256": "b4b78fafc7b5cb35d45e495cb802cd80f583462e042accd4439fd24486380805",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900279.html",
+    "table_title": "2019年1-3月份全国房地产开发投资和销售情况",
+    "published_at": "2019-04-17",
+    "period_end": "2019-03-31",
+    "sha256": "726886f339093bd69e389b969fe27db4a845798c8b9ed4ef470d345375087bc4",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900318.html",
+    "table_title": "2019年1-4月份全国房地产开发投资和销售情况",
+    "published_at": "2019-05-15",
+    "period_end": "2019-04-30",
+    "sha256": "89cbdd208731f64112422c8292beaf737f5e884b9cab186e3e1a96308738aecd",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900338.html",
+    "table_title": "2019年1-5月份全国房地产开发投资和销售情况",
+    "published_at": "2019-06-14",
+    "period_end": "2019-05-31",
+    "sha256": "347b7a07647e5e6747290277a6a37f907e07a6139faf9fbc1d8a0894e9630ed2",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900372.html",
+    "table_title": "2019年1-6月份全国房地产开发投资和销售情况",
+    "published_at": "2019-07-15",
+    "period_end": "2019-06-30",
+    "sha256": "dc97418e6f977b93806eb6af674185c2090fca22434571b9b1fd5b3a570d82fa",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/xxgk/sjfb/zxfb2020/201908/t20190814_1768084.html",
+    "table_title": "2019年1-7月份全国房地产开发投资和销售情况",
+    "published_at": "2019-08-14",
+    "period_end": "2019-07-31",
+    "sha256": "f9965cf14a3e07a5e02c569eec28de977dce72e540dedf7bbc2b278f240c9ed8",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900450.html",
+    "table_title": "2019年1-8月份全国房地产开发投资和销售情况",
+    "published_at": "2019-09-16",
+    "period_end": "2019-08-31",
+    "sha256": "19a42ca22677f92bf5f8b5a2736f9ab6518dc52cb196aff31bc701a43dc28254",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900474.html",
+    "table_title": "2019年1-9月份全国房地产开发投资和销售情况",
+    "published_at": "2019-10-18",
+    "period_end": "2019-09-30",
+    "sha256": "5f6fd0479d273e0e83a030eee29524967dac2701d55ee13f4c437b5baa51e3b6",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900515.html",
+    "table_title": "2019年1-10月份全国房地产开发投资和销售情况",
+    "published_at": "2019-11-14",
+    "period_end": "2019-10-31",
+    "sha256": "3c6cd1cf5ada13548c6a36915be053af3f491f38c13c9b8f8e412c5769f3d61a",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900564.html",
+    "table_title": "2019年1-11月份全国房地产开发投资和销售情况",
+    "published_at": "2019-12-16",
+    "period_end": "2019-11-30",
+    "sha256": "ad2260c90bc8060c2a503869a491d698c05e0d53bb14bc0f7987b8a1add4d7e7",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900597.html",
+    "table_title": "2019年1-12月份全国房地产开发投资和销售情况",
+    "published_at": "2020-01-17",
+    "period_end": "2019-12-31",
+    "sha256": "65215eaa0784bf261ec6078fc43313d06a6fc84332c37836733ed114a5bb1279",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900657.html",
+    "table_title": "2020年1-2月份全国房地产开发投资和销售情况",
+    "published_at": "2020-03-16",
+    "period_end": "2020-02-29",
+    "sha256": "6bbbedf5d4939d5dc0ec4aa71ebdede54fc86b29280555d9e6dddeebce82acb7",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900682.html",
+    "table_title": "2020年1-3月份全国房地产开发投资和销售情况",
+    "published_at": "2020-04-17",
+    "period_end": "2020-03-31",
+    "sha256": "c096f2a70de5e3418398fca61a775db5b0c15ccdaf58042091dcf38105aa84df",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900721.html",
+    "table_title": "2020年1-4月份全国房地产开发投资和销售情况",
+    "published_at": "2020-05-15",
+    "period_end": "2020-04-30",
+    "sha256": "e8b2d4f0336234af0b348d31ffb59eb8683ebb760d880328eca000bdf8c9a222",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900756.html",
+    "table_title": "2020年1-5月份全国房地产开发投资和销售情况",
+    "published_at": "2020-06-15",
+    "period_end": "2020-05-31",
+    "sha256": "88345b27f0fd818af4bf9c1bc55b79c1337a09c45e07a32b2da8af7b50ea18ea",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900783.html",
+    "table_title": "2020年1-6月份全国房地产开发投资和销售情况",
+    "published_at": "2020-07-16",
+    "period_end": "2020-06-30",
+    "sha256": "60c5dcbc14096269063233f932c6911b0bcf151d5424daf2b27e3b99b003fe18",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900824.html",
+    "table_title": "2020年1-7月份全国房地产开发投资和销售情况",
+    "published_at": "2020-08-14",
+    "period_end": "2020-07-31",
+    "sha256": "e86b9426da332079a750bf241ad6f49f9c2ef2b1718df26b65501816b5fcc68c",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900850.html",
+    "table_title": "2020年1-8月份全国房地产开发投资和销售情况",
+    "published_at": "2020-09-15",
+    "period_end": "2020-08-31",
+    "sha256": "fd9b61b5fb0bb918d2bd0c949597e3f68e7003fe6310c27991c33e5fe0cb00b9",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900873.html",
+    "table_title": "2020年1-9月份全国房地产开发投资和销售情况",
+    "published_at": "2020-10-19",
+    "period_end": "2020-09-30",
+    "sha256": "f919d48ddca47869e3d0633f890461ced2e0dc5eaced003e5ec490828ad7e1ad",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900911.html",
+    "table_title": "2020年1-10月份全国房地产开发投资和销售情况",
+    "published_at": "2020-11-16",
+    "period_end": "2020-10-31",
+    "sha256": "c30cdd708079cb4826bc6344e217e0d81283a16ccb9c443196ac938875ac69f8",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900935.html",
+    "table_title": "2020年1-11月份全国房地产开发投资和销售情况",
+    "published_at": "2020-12-15",
+    "period_end": "2020-11-30",
+    "sha256": "18c33a7bcd33dbd9ac42730b48d0414837bb79bb4012b8c7a5489351643ef7e4",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1900967.html",
+    "table_title": "2020年1-12月份全国房地产开发投资和销售情况",
+    "published_at": "2021-01-18",
+    "period_end": "2020-12-31",
+    "sha256": "855fd8290ab09a3709739d6e68da35483f64f36389e9d82dbbbd940fc6715117",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901027.html",
+    "table_title": "2021年1-2月份全国房地产开发投资和销售情况",
+    "published_at": "2021-03-15",
+    "period_end": "2021-02-28",
+    "sha256": "7e3c71d0cc24699e8c35be0d1448e1a7a9f06da9328816086b80aad4ceb27b42",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901049.html",
+    "table_title": "2021年1-3月份全国房地产开发投资和销售情况",
+    "published_at": "2021-04-16",
+    "period_end": "2021-03-31",
+    "sha256": "079d351b7b9b80c2a6684ff3caf1bbee4e74e4bf842a6d212b50d5376dc8736c",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901101.html",
+    "table_title": "2021年1-4月份全国房地产开发投资和销售情况",
+    "published_at": "2021-05-17",
+    "period_end": "2021-04-30",
+    "sha256": "8c9831d6e2828445dcba0667694ffdd7d781fb71196a4baf1dbf05dea768a007",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901128.html",
+    "table_title": "2021年1-5月份全国房地产开发投资和销售情况",
+    "published_at": "2021-06-16",
+    "period_end": "2021-05-31",
+    "sha256": "26545f615fccac928c503e777562b696afcf9c3d4c1c4bff877937bea561f9ed",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901157.html",
+    "table_title": "2021年1-6月份全国房地产开发投资和销售情况",
+    "published_at": "2021-07-15",
+    "period_end": "2021-06-30",
+    "sha256": "f4698f0dfa28c9f279bc0ba3b5be71a3261242612fc65c6028cc528fa352f8f4",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901193.html",
+    "table_title": "2021年1-7月份全国房地产开发投资增长12.7%",
+    "published_at": "2021-08-16",
+    "period_end": "2021-07-31",
+    "sha256": "25a5ee44518f74eedde9d466f62382e4dff478bf89ec885781a6a5fb44cee9ed",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901220.html",
+    "table_title": "2021年1-8月份全国房地产开发投资增长10.9%",
+    "published_at": "2021-09-15",
+    "period_end": "2021-08-31",
+    "sha256": "5668427fb02ae4ad50320f0f878a5c725f2fa5338357e9e47ae74f24ba84d10c",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901243.html",
+    "table_title": "2021年1-9月份全国房地产开发投资增长8.8%",
+    "published_at": "2021-10-18",
+    "period_end": "2021-09-30",
+    "sha256": "b21c91dc0a8c1e81372a7f51f7a3055c570a722f161bc8e718f0aeb4acad6fdb",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901281.html",
+    "table_title": "2021年1-10月份全国房地产开发投资增长7.2%",
+    "published_at": "2021-11-15",
+    "period_end": "2021-10-31",
+    "sha256": "12225f9c2ed570106c7830c8e38129dc2e3dcfda1431800b19de25c91f34d91b",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901307.html",
+    "table_title": "2021年1-11月份全国房地产开发投资增长6.0%",
+    "published_at": "2021-12-15",
+    "period_end": "2021-11-30",
+    "sha256": "86d15fd7951d064052ee90e4b1c8ef12d6a356c261c40e73c94973ef83e76674",
+    "count": 36
+  },
+  {
+    "source_url": "https://www.stats.gov.cn/sj/zxfb/202302/t20230203_1901340.html",
+    "table_title": "2021年全国房地产开发投资增长4.4%",
+    "published_at": "2022-01-17",
+    "period_end": "2021-12-31",
+    "sha256": "af9690a1f9c6596a0a29875bee3cac4c31daafa19f54ac0a7382ef49a324146f",
+    "count": 36
+  }
+]

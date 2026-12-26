@@ -122,7 +122,13 @@ $('tabs').onclick=e=>{const b=e.target.closest('button[data-group]');if(b)assign
 $('indicator').onchange=()=>{updateCompare();renderFinance()};for(const id of ['compare','start','mode'])$(id).onchange=renderFinance;
 $('nav-fin').onclick=()=>{location.hash='finance'};$('nav-pol').onclick=()=>{location.hash='policy'};$('nav-cov').onclick=()=>{location.hash='coverage'};window.addEventListener('hashchange',navigate);window.addEventListener('resize',()=>{if(!$('fin').classList.contains('hidden'))renderFinance();if(!$('policy').classList.contains('hidden'))renderPolicy()});
 options($('event'),events.map(e=>[e[0],e[1]]));$('event').value='2025-05-08';$('event-date').value=$('event').value;
-$('event').onchange=()=>{if($('event').value!=='custom')$('event-date').value=$('event').value;renderPolicy()};$('event-date').onchange=()=>{$('event').value='custom';renderPolicy()};$('outcome').onchange=renderPolicy;$('window').onchange=renderPolicy;
+const params=new URLSearchParams(location.search),selectedEvent=params.get('event');
+if(selectedEvent&&/^\d{4}-\d{2}-\d{2}$/.test(selectedEvent)&&!Number.isNaN(Date.parse(selectedEvent))){
+ const title=(params.get('title')||'政策库选定事件').slice(0,300),src=params.get('source')||'',basis=params.get('basis')||'';
+ events.push(['catalogue',title,src,'政策库事件：'+basis+' '+selectedEvent+'；日期可调整，描述性对照不等于因果识别。']);
+ options($('event'),events.map(e=>[e[0],e[1]]));$('event').value='catalogue';$('event-date').value=selectedEvent;
+}
+$('event').onchange=()=>{if($('event').value==='catalogue')$('event-date').value=selectedEvent;else if($('event').value!=='custom')$('event-date').value=$('event').value;renderPolicy()};$('event-date').onchange=()=>{$('event').value='custom';renderPolicy()};$('outcome').onchange=renderPolicy;$('window').onchange=renderPolicy;
 async function init(){
  try{
  const [fin,mkt]=await Promise.allSettled([get('/finance/dashboard'),get('/market/dashboard')]);
