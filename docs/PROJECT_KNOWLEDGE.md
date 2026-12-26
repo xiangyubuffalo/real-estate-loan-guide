@@ -73,6 +73,23 @@ flowchart LR
 
 免费后端休眠可能使首次访问变慢，数据库与所有任务均采用真实连接；不要因冷启动超时即判断数据丢失。
 
+### 全站栏目与信息架构（2026-12-27）
+
+用户要求按 **房地产政策**、**房地产数据** 两大板块统一左侧导航，按业务主题细分，而不是按技术页面或历史开发阶段组织。
+
+| 一级 | 二级 | 子栏目及实现状态 |
+| --- | --- | --- |
+| 房地产政策 | 政策资料库 | 全部政策、金融、公积金、税收、土地与城市更新、住房建设与租赁（已上线，分类直达） |
+| 房地产政策 | 政策效果分析 | 已上线，保留政策详情的事件日期跳转 |
+| 房地产数据 | 市场数据 | 市场总览、物业细分、二手房交易、开发资金（已上线）；城市房价指数、城市交易数据（规划中，城市交易仍暂缓） |
+| 房地产数据 | 金融数据 | 房地产贷款、住户信贷、融资利率、公积金、金融数据覆盖（已上线） |
+| 房地产数据 | 土地数据 | 土地购置历史（已上线），土地供应与成交（规划中） |
+| 房地产数据 | 财政数据 | 土地出让收入、房地产相关税收、住房相关财政支出（规划中） |
+| 房地产数据 | 宏观经济数据 | GDP、投资消费、就业收入、物价人口等（规划中） |
+| 房地产数据 | 企业数据 | 企业经营、财务和公开披露（规划中） |
+
+导航在 `public/navigation.js` 集中定义、`public/navigation.css` 统一样式，支持展开/折叠、高亮当前栏目、面包屑和移动端菜单。市场用 `index.html#overview|property|secondhand|funding|land`，金融用 `finance.html#loan|hh|rate|gjj|coverage`，政策按 `policy.html?category=finance|gjj|tax|land|housing`；兼容已有入口 `finance.html#policy` 及政策事件参数。尚未上线的功能统一使用 `planned.html?section=...`，由 `planned.js` 展示拟建设内容及候选来源，**不提供虚假数据**。新增业务先维护统一导航、真实路由和栏目实现状态，不复制独立导航代码。此轮仅改前端信息架构、测试和文档，未变更后端 API、数据库或采集任务。
+
 ## 3. 代码导航
 
 应用文件位于 [research-platform-phase1/research-platform](https://github.com/xiangyubuffalo/real-estate-loan-guide/tree/research-platform-phase1/research-platform)；以下路径以该目录为基准：
@@ -84,6 +101,8 @@ flowchart LR
 | public/index.html | 市场总览、物业细分、二手房、开发资金、土地历史、时间筛选及导出 |
 | public/finance.html、finance.js | 房地产金融、利率、公积金、政策事件分析及覆盖 |
 | public/policy.html、policy.js | 政策库筛选、原文、版本记录及跳转政策分析 |
+| public/navigation.js、navigation.css | 全站共享栏目配置、路由、面包屑、响应式导航 |
+| public/planned.html、planned.js | 尚未建设栏目的实际规划页，不显示模拟数据 |
 | public/policy-analysis.js | 纯计算函数：时间序列与事件前后比较、情景测算 |
 | collectors/nbs_daily.py | 统计局月报自动更新入口 |
 | collectors/nbs_detail.py、backfill_nbs_detail.py | 表1细分指标解析及历史回填辅助 |
@@ -190,6 +209,7 @@ cd research-platform
 python -m pip install -r collectors/requirements.txt
 python -m unittest discover -s tests -v
 node --test tests/test_policy_analysis.js
+node --test tests/test_navigation.js
 # 公开来源只读，不需生产数据库
 python -m collectors.nbs_daily --check-only --probe-latest
 python -m collectors.finance

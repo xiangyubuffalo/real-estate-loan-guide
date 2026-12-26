@@ -16,10 +16,11 @@ function card(title,value,note,unit=''){return '<div class="card"><div class="la
 function navigate(){
  const target=location.hash==='#policy'?'policy':location.hash==='#coverage'?'coverage':'fin';
  for(const id of ['fin','policy','coverage'])$(id).classList.toggle('hidden',id!==target);
- for(const [id,v] of [['nav-fin','fin'],['nav-pol','policy'],['nav-cov','coverage']])$(id).classList.toggle('active',target===v);
+ window.ResearchNav?.sync();
  const names={fin:['房地产金融','全国信贷与利率 · 官方历史数据'],policy:['政策效果分析','事件前后对照 · 可复现的描述性分析'],coverage:['数据覆盖','指标覆盖明细 · 官方出处和缺失']};
- $('crumb').textContent=names[target][0];$('page-title').textContent=names[target][0];$('page-subtitle').textContent=names[target][1];
- if(target==='fin')renderFinance();if(target==='policy')renderPolicy();if(target==='coverage')renderCoverage();
+ $('page-title').textContent=names[target][0];$('page-subtitle').textContent=names[target][1];
+ if(!all.length)return;
+ if(target==='fin'){const h=location.hash.slice(1),g=['loan','hh','rate','gjj'].includes(h)?h:'loan';if(group!==g)assignGroup(g);else renderFinance();}if(target==='policy')renderPolicy();if(target==='coverage')renderCoverage();
 }
 function assignGroup(g){
  group=g;for(const b of $('tabs').querySelectorAll('button'))b.classList.toggle('active',b.dataset.group===g);
@@ -118,9 +119,9 @@ function csv(name,headers,records){
 $('export').onclick=()=>csv('房地产金融数据.csv',['统计期','指标','数值','单位','官方同比%','口径','官方来源','补充依据','发布日期','版本'],shown.map(r=>[r.period,metric(r.code).name,r.value,metric(r.code).unit,r.yoy,r.basis||basisNames[metric(r.code).time_basis],r.source,(r.previous_sources||[]).join(' | '),r.published,r.version_no]));
 $('export-policy').onclick=()=>{if(!policyExport)return;let {a,o,date}=policyExport;csv('政策事件分析.csv',['事件日期','观察指标','统计期','相对期间','实际值','上年同期','差值','单位','实际原文','同期原文'],a.timeline.map(x=>[date,o.name,x.period,x.relative,x.actual,x.baseline,x.delta,o.unit,x.source,x.baselineSource]))};
 $('scenario').onclick=()=>{const es=['sc-base','sc-cut','sc-cover','sc-elast'].map($);if(es.some(e=>e.value===''||!e.validity.valid)){ $('sc-result').textContent='请完整填写四项合理的非负数假设。';return}const [b,c,k,e]=es.map(x=>Number(x.value)),v=b*c*k/100*e/100;$('sc-result').textContent=Number.isFinite(v)?'情景新增销售面积：'+fmt(v)+' 万㎡；相对基准 '+fmt(b?v/b*100:0)+'%。这不是预测值。':'假设数值超出计算范围。'};
-$('tabs').onclick=e=>{const b=e.target.closest('button[data-group]');if(b)assignGroup(b.dataset.group)};
+$('tabs').onclick=e=>{const b=e.target.closest('button[data-group]');if(b){const h='#'+b.dataset.group;if(location.hash!==h)location.hash=h;else assignGroup(b.dataset.group)}};
 $('indicator').onchange=()=>{updateCompare();renderFinance()};for(const id of ['compare','start','mode'])$(id).onchange=renderFinance;
-$('nav-fin').onclick=()=>{location.hash='finance'};$('nav-pol').onclick=()=>{location.hash='policy'};$('nav-cov').onclick=()=>{location.hash='coverage'};window.addEventListener('hashchange',navigate);window.addEventListener('resize',()=>{if(!$('fin').classList.contains('hidden'))renderFinance();if(!$('policy').classList.contains('hidden'))renderPolicy()});
+window.addEventListener('hashchange',navigate);window.addEventListener('resize',()=>{if(!$('fin').classList.contains('hidden'))renderFinance();if(!$('policy').classList.contains('hidden'))renderPolicy()});
 options($('event'),events.map(e=>[e[0],e[1]]));$('event').value='2025-05-08';$('event-date').value=$('event').value;
 const params=new URLSearchParams(location.search),selectedEvent=params.get('event');
 if(selectedEvent&&/^\d{4}-\d{2}-\d{2}$/.test(selectedEvent)&&!Number.isNaN(Date.parse(selectedEvent))){

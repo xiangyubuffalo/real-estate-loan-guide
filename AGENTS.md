@@ -23,6 +23,7 @@
 - 在相应分支定位现有模块，先读代码/测试，设计小步修改；在生产写入或部署前完成必要验证。
 - 修改采集器后，在 `research-platform/` 运行 `python -m unittest discover -s tests -v`，政策分析运行 `node --test tests/test_policy_analysis.js`，再做无生产凭证的官方来源检查。
 - GitHub Actions 定时任务定义在 `main:.github/workflows/`，固定 checkout 已验证的应用分支 commit。修改采集器需经过测试并同步更新对应 workflow 的 pin；仅改网页或文档不需要更新 pin。
+- 前端全站导航统一由 `research-platform/public/navigation.js` 和 `navigation.css` 维护；添加栏目先定义可访问路由，未上线功能明确标记“规划中”，不要用模拟数据填充；保持旧链接兼容并运行 `node --test tests/test_navigation.js`。
 - 前后端发布后核对 Render 实际部署提交及 API health、真实数据和网页关键流程；不能只依据 push 成功断言部署完成。
 - 交付时说明变更范围、验证结果、当前限制及剩余工作；涉及未完成采集或未验证运行的内容不得声称完成。
 - 重要架构、范围、数据规则、运行方式或路线图发生变化时，更新本文件和 `docs/PROJECT_KNOWLEDGE.md`。两分支的项目知识文档应保持同步；除非需要实际变更，不触发应用重新部署。
