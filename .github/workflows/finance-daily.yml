@@ -1,0 +1,54 @@
+name: Official real estate finance daily collection
+on:
+  schedule:
+    - cron: '15 9 * * *' # 17:15 Asia/Shanghai
+  workflow_dispatch:
+    inputs:
+      write_to_database:
+        description: 'Append validated official financial releases to Neon'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['.github/workflows/finance-daily.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: finance-daily-production
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.repository == 'xiangyubuffalo/real-estate-loan-guide' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: research-platform
+    steps:
+      - name: Checkout reviewed collector version
+        uses: actions/checkout@v4
+        with:
+          ref: '8d892606791e79042859831113d68c530d4484a0'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python -m pip install --disable-pip-version-check -r collectors/requirements.txt
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - name: Test parser and policy analysis
+        run: |
+          python -m unittest discover -s tests -v
+          node --test tests/test_policy_analysis.js
+      - name: Check official sources (read only)
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.write_to_database)
+        run: python -m collectors.finance
+      - name: Append validated official releases
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.write_to_database)
+        env:
+          NBS_DATABASE_URL: ${{ secrets.NBS_DATABASE_URL }}
+        run: python -m collectors.finance --write
