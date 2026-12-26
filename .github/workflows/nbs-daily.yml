@@ -1,0 +1,50 @@
+name: NBS real estate daily collection
+on:
+  schedule:
+    - cron: '15 8 * * *' # 16:15 Asia/Shanghai
+  workflow_dispatch:
+    inputs:
+      write_to_database:
+        description: 'Write validated new official data to Neon (unchecked = public-source dry run)'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['.github/workflows/nbs-daily.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nbs-daily-production
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.repository == 'xiangyubuffalo/real-estate-loan-guide' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: research-platform
+    steps:
+      - name: Checkout reviewed collector version
+        uses: actions/checkout@v4
+        with:
+          ref: 'aa76e88f2dfba6dbf717065161b6866c3917bc69' # reviewed research-platform-phase1 commit
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install collector dependencies
+        run: python -m pip install --disable-pip-version-check -r collectors/requirements.txt
+      - name: Test parser and validation
+        run: python -m unittest discover -s tests -v
+      - name: Check official website (read only)
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.write_to_database)
+        run: python -m collectors.nbs_daily --check-only --probe-latest
+      - name: Check and ingest official monthly releases
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.write_to_database)
+        env:
+          NBS_DATABASE_URL: ${{ secrets.NBS_DATABASE_URL }}
+        run: python -m collectors.nbs_daily
