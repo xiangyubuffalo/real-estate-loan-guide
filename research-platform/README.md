@@ -12,12 +12,12 @@
 - Python 入口：`python -m collectors.nbs_daily`；自动验证统计局列表链接、ArticleTitle/PubDate、原始表1、8项指标、单位、数值、连续统计期、重复移动端表格一致性，拒绝跨期缺项、异常和非统计局域名。无需大模型。
 - 仅通过 GitHub Actions 加密 Repository Secret `NBS_DATABASE_URL` 注入 Neon 生产分支的独立 role `nbs_actions_collector`（非所有者；SELECT research，INSERT 仅 source_documents、observations、observation_versions、review_events、ingestion_runs，相关序列 USAGE；无 UPDATE / DELETE / 角色或数据库管理权限）。禁止提交连接串、在公开日志输出密码、或从 fork/PR 运行生产采集。
 - 每次运行采用现有 SQL 的参数绑定和事务锁，正常新期通过自动核验后入库，重复不写数据，异常/修订待人工复核。失败状态写 ingestion_runs（如果数据库本身不可用，查 Actions 错误日志）。每次公开日志包含官方 URL、原始页面 SHA-256、计数，不长期保存网页原文。
-- GitHub 标准托管 runner 用于公开仓库无需额外计算费，但可能延迟，且公开仓库连续60天无活动时 schedule 可能被禁用；需检查 Actions 和平台最近检查时间。若停用可重新启用。确认 GitHub 生产联调成功后再停用旧 ChatGPT 定时任务。
-- 公开来源独立试运行通过：2026-12-26 最新 2026-11 月报，8条核心指标；12 项测试通过。
+- GitHub 标准托管 runner 用于公开仓库无需额外计算费，但可能延迟，且公开仓库连续60天无活动时 schedule 可能被禁用；需检查 Actions 和平台最近检查时间。若停用可重新启用。GitHub 生产联调通过后已暂停旧 ChatGPT 定时任务。
+- 公开来源独立试运行和生产联调均通过：2026-12-26 最新 2026-11 月报，8条核心指标，与已有记录完全一致，新增0条，运行日志成功；12 项测试通过。
 - 手动只读调试：`python -m collectors.nbs_daily --check-only --probe-latest`，无需任何数据库凭证。历史数据不可凭空重建。
 
-## 原每日自动检查（切换前补充保障）
-使用 ChatGPT 定时任务（北京时间每天约16:00）通过官方网页和经授权的 Neon 连接器执行。先读统计局[数据发布](https://www.stats.gov.cn/sj/zxfb/)列表与最新月报，发现新期时核对原始表1、官方发布日期、期末时间、八项全国总量/单位与官方同比。无新期仍复查最新报告。不要根据新闻转述或搜索摘要录入数据，不猜测网址。
+## 原每日自动检查（已暂停，仅作回退说明）
+原使用 ChatGPT 定时任务（北京时间每天约16:00，现已暂停）通过官方网页和经授权的 Neon 连接器执行。先读统计局[数据发布](https://www.stats.gov.cn/sj/zxfb/)列表与最新月报，发现新期时核对原始表1、官方发布日期、期末时间、八项全国总量/单位与官方同比。无新期仍复查最新报告。不要根据新闻转述或搜索摘要录入数据，不猜测网址。
 采集只用官方数据和链接，既有报告不重复入库。常规新期八项齐全且前期完整、可累加指标未下降时一次事务核验发布；已有期修改或异常时保存待审版本，不覆盖任何既有已发布版本。非人工审核。错误、重复检查和成功均进入 research.ingestion_runs。采集状态 API：/api/v1/market/ingestion-status（只读）。
 
 - 事务 SQL: collectors/ingest_nbs_daily.sql，定时任务固定读取已测试版本 7acc5451fac332bdebaf831f01682eed4b92a10c；
