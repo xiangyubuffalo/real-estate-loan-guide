@@ -55,3 +55,28 @@ def series(indicator_code: str = Query(min_length=3,max_length=80),adcode: str =
         with conn.cursor() as cur:
             cur.execute(sql,(indicator_code,adcode,limit))
             return cur.fetchall()
+
+@app.get("/api/v1/market/monthly")
+def monthly(indicator_code: str = Query(min_length=3,max_length=80), adcode: str = Query(default="100000",pattern=r"^[0-9]{6,12}$")):
+    with pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""SELECT i.indicator_code,i.name_zh,r.adcode,m.period_start,m.period_end,
+              m.value_numeric AS value,i.default_unit AS unit,NULL AS yoy_percent,
+              d.source_url,d.published_at,v.version_no,p.source_url AS previous_source_url,
+              'derived_monthly' AS basis
+              FROM research.monthly_derived m JOIN research.indicators i ON i.id=m.indicator_id
+              JOIN research.regions r ON r.id=m.region_id
+              JOIN research.observation_versions v ON v.id=m.current_version_id
+              JOIN research.observation_versions pv ON pv.id=m.previous_version_id
+              JOIN research.source_documents d ON d.id=v.source_document_id
+              JOIN research.source_documents p ON p.id=pv.source_document_id
+              WHERE i.indicator_code=%s AND r.adcode=%s ORDER BY m.period_end DESC LIMIT 500""",(indicator_code,adcode))
+            return cur.fetchall()
+
+@app.get("/api/v1/market/coverage")
+def coverage():
+    with pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""SELECT period_end,count(*) AS expected,count(*) FILTER(WHERE available) AS available
+                FROM research.monthly_coverage GROUP BY period_end ORDER BY period_end""")
+            return cur.fetchall()
