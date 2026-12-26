@@ -62,7 +62,7 @@ def monthly(indicator_code: str = Query(min_length=3,max_length=80), adcode: str
         with conn.cursor() as cur:
             if adcode != "100000":
                 return []
-            cur.execute("SELECT x.code AS indicator_code,i.name_zh,'100000' AS adcode,date_trunc('month',x.period)::date AS period_start,x.period AS period_end,x.monthly AS value,i.default_unit AS unit,NULL AS yoy_percent,x.source AS source_url,x.published AS published_at,x.version_no,x.previous_source AS previous_source_url,'derived_monthly' AS basis FROM (" + DASHBOARD_SQL + ") x JOIN research.indicators i ON i.indicator_code=x.code WHERE x.code=%s AND x.monthly IS NOT NULL ORDER BY x.period DESC LIMIT 500",(indicator_code,))
+            cur.execute("SELECT x.code AS indicator_code,i.name_zh,'100000' AS adcode,date_trunc('month',x.period)::date AS period_start,x.period AS period_end,x.monthly AS value,i.default_unit AS unit,NULL AS yoy_percent,x.source AS source_url,x.published AS published_at,x.version_no,x.previous_source AS previous_source_url,'derived_monthly' AS basis FROM (" + DASHBOARD_SQL.replace("%","%%") + ") x JOIN research.indicators i ON i.indicator_code=x.code WHERE x.code=%s AND x.monthly IS NOT NULL ORDER BY x.period DESC LIMIT 500",(indicator_code,))
             return cur.fetchall()
 
 @app.get("/api/v1/market/coverage")
