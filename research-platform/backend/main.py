@@ -18,7 +18,7 @@ async def lifespan(app):
     yield
     pool.close()
 
-app = FastAPI(title="中国房地产研究平台 API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="中国房地产研究平台 API", version="0.2.0", lifespan=lifespan)
 allowed = os.environ.get("CORS_ORIGINS","https://china-real-estate-research.onrender.com")
 app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in allowed.split(",")], allow_methods=["GET"], allow_headers=["Accept","Content-Type"])
 
@@ -80,3 +80,27 @@ def coverage():
             cur.execute("""SELECT period_end,count(*) AS expected,count(*) FILTER(WHERE available) AS available
                 FROM research.monthly_coverage GROUP BY period_end ORDER BY period_end""")
             return cur.fetchall()
+
+
+@app.get("/api/v1/market/ingestion-status")
+def ingestion_status():
+    # Read-only public metadata; never expose exception text, connection details or credentials.
+    with pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                WITH last_run AS (
+                  SELECT ir.ended_at,ir.status,ir.records_seen,ir.records_inserted
+                  FROM research.ingestion_runs ir JOIN research.data_sources ds ON ds.id=ir.source_id
+                  WHERE ds.source_code='nbs' ORDER BY ir.started_at DESC,ir.id DESC LIMIT 1
+                )
+                SELECT (SELECT max(period_end) FROM research.monthly_coverage WHERE available) AS latest_period,
+                       (SELECT ended_at FROM last_run) AS last_checked_at,
+                       (SELECT status FROM last_run) AS status,
+                       (SELECT records_seen FROM last_run) AS records_seen,
+                       (SELECT records_inserted FROM last_run) AS records_inserted,
+                       (SELECT count(*) FROM research.observation_versions v
+                        JOIN research.source_documents d ON d.id=v.source_document_id
+                        JOIN research.data_sources s ON s.id=d.source_id
+                        WHERE s.source_code='nbs' AND v.review_status='pending' AND NOT v.is_current) AS pending_review
+            """)
+            return cur.fetchone()
