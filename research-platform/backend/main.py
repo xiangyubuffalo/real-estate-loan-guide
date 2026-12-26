@@ -133,3 +133,49 @@ def dashboard():
             cur.execute(DASHBOARD_SQL)
             observations=cur.fetchall()
             return {"indicators":metrics,"observations":observations}
+
+@app.get("/api/v1/finance/dashboard")
+def finance_dashboard():
+    """Only current, passed, approved official financial records; no public write API."""
+    with pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""SELECT indicator_code AS code,name_zh AS name,description,
+                  default_unit AS unit,time_basis
+                  FROM research.indicators WHERE category='finance' AND indicator_code LIKE 'pbc_%'
+                  ORDER BY indicator_code""")
+            metrics=cur.fetchall()
+            cur.execute("""SELECT i.indicator_code AS code,o.period_end AS period,o.period_start,
+                       v.value_numeric AS value,v.yoy_percent AS yoy,
+                       d.source_url AS source,d.published_at AS published,v.version_no,
+                       s.organization_name AS organization
+                FROM research.observations o
+                JOIN research.indicators i ON i.id=o.indicator_id AND i.category='finance'
+                JOIN research.regions r ON r.id=o.region_id AND r.adcode='100000'
+                JOIN research.observation_versions v ON v.observation_id=o.id AND v.is_current
+                JOIN research.source_documents d ON d.id=v.source_document_id AND d.verification_status='verified'
+                JOIN research.data_sources s ON s.id=d.source_id AND s.is_official
+                WHERE o.statistical_scope='total' AND o.dimension='{}'::jsonb
+                AND v.review_status='approved' AND v.quality_status='passed'
+                ORDER BY o.period_end,i.indicator_code""")
+            records=cur.fetchall()
+            cur.execute("""SELECT ir.ended_at,ir.status,ir.records_seen,ir.records_inserted
+                FROM research.ingestion_runs ir JOIN research.data_sources s ON s.id=ir.source_id
+                WHERE s.source_code='pbc_finance' ORDER BY ir.started_at DESC,ir.id DESC LIMIT 1""")
+            status=cur.fetchone()
+            return {"indicators":metrics,"observations":records,"last_run":status}
+
+@app.get("/api/v1/finance/coverage")
+def finance_coverage():
+    with pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""SELECT i.indicator_code AS code,i.name_zh AS name,
+              min(o.period_end) AS first_period,max(o.period_end) AS last_period,count(*) AS observations
+              FROM research.indicators i JOIN research.observations o ON o.indicator_id=i.id
+              JOIN research.observation_versions v ON v.observation_id=o.id
+              JOIN research.source_documents d ON d.id=v.source_document_id
+              JOIN research.regions r ON r.id=o.region_id
+              WHERE i.category='finance' AND r.adcode='100000' AND o.statistical_scope='total'
+               AND o.dimension='{}'::jsonb AND v.is_current AND v.review_status='approved'
+               AND v.quality_status='passed' AND d.verification_status='verified'
+              GROUP BY i.indicator_code,i.name_zh ORDER BY i.indicator_code""")
+            return cur.fetchall()

@@ -1,0 +1,40 @@
+-- Finance definitions, additive metadata only. All existing market data remains untouched.
+INSERT INTO research.data_sources(source_code,organization_name,source_name,base_url,is_official,verification_status,update_frequency) VALUES
+ ('pbc_finance','中国人民银行','中国人民银行金融统计、利率和贷款投向报告','https://www.pbc.gov.cn/',true,'verified','monthly/quarterly'),
+ ('gjj_national','住房城乡建设部、财政部、中国人民银行','全国住房公积金年度报告','https://www.mohurd.gov.cn/',true,'verified','annual')
+ ON CONFLICT(source_code) DO NOTHING;
+INSERT INTO research.indicators(indicator_code,name_zh,category,description,default_unit,time_basis,geography_level) VALUES
+('pbc_loan_total','人民币各项贷款余额','finance','人民银行金融机构人民币信贷收支表；住户中长期贷款不等于个人住房贷款。','亿元','period_end','national'),
+('pbc_household','住户人民币贷款余额','finance','人民银行金融机构人民币信贷收支表；住户中长期贷款不等于个人住房贷款。','亿元','period_end','national'),
+('pbc_household_short','住户人民币短期贷款余额','finance','人民银行金融机构人民币信贷收支表；住户中长期贷款不等于个人住房贷款。','亿元','period_end','national'),
+('pbc_household_long','住户人民币中长期贷款余额','finance','人民银行金融机构人民币信贷收支表；住户中长期贷款不等于个人住房贷款。','亿元','period_end','national'),
+('pbc_household_deposits','住户人民币存款余额','finance','人民银行金融机构人民币信贷收支表；住户中长期贷款不等于个人住房贷款。','亿元','period_end','national'),
+('pbc_re_total','人民币房地产贷款余额','finance','人民银行贷款投向统计报告，季度末数值；未披露留空，不以旧口径填充。','亿元','period_end','national'),
+('pbc_re_total_ytd','人民币房地产贷款年内净增量','finance','官方直接公布的年内增量，负值代表净减少。','亿元','ytd','national'),
+('pbc_re_development','房地产开发贷款余额','finance','人民银行贷款投向统计报告，季度末数值；未披露留空，不以旧口径填充。','亿元','period_end','national'),
+('pbc_re_development_ytd','房地产开发贷款年内净增量','finance','官方直接公布的年内增量，负值代表净减少。','亿元','ytd','national'),
+('pbc_re_mortgage','个人住房贷款余额','finance','人民银行贷款投向统计报告，季度末数值；未披露留空，不以旧口径填充。','亿元','period_end','national'),
+('pbc_re_mortgage_ytd','个人住房贷款年内净增量','finance','官方直接公布的年内增量，负值代表净减少。','亿元','ytd','national'),
+('pbc_re_purchase_legacy','个人购房贷款（旧口径）余额','finance','人民银行贷款投向统计报告，季度末数值；未披露留空，不以旧口径填充。','亿元','period_end','national'),
+('pbc_re_purchase_legacy_ytd','个人购房贷款（旧口径）年内净增量','finance','官方直接公布的年内增量，负值代表净减少。','亿元','ytd','national'),
+('pbc_re_building_dev','房产开发贷款（旧口径）余额','finance','人民银行贷款投向统计报告，季度末数值；未披露留空，不以旧口径填充。','亿元','period_end','national'),
+('pbc_re_building_dev_ytd','房产开发贷款（旧口径）年内净增量','finance','官方直接公布的年内增量，负值代表净减少。','亿元','ytd','national'),
+('pbc_re_land_dev','地产开发贷款（旧口径）余额','finance','人民银行贷款投向统计报告，季度末数值；未披露留空，不以旧口径填充。','亿元','period_end','national'),
+('pbc_re_land_dev_ytd','地产开发贷款（旧口径）年内净增量','finance','官方直接公布的年内增量，负值代表净减少。','亿元','ytd','national'),
+('pbc_hh_flow_month','住户人民币贷款当月净增量','finance','金融统计数据报告，官方直接披露的当月增量。','亿元','monthly','national'),
+('pbc_hh_flow_ytd','住户人民币贷款年内净增量','finance','金融统计数据报告，官方直接披露的累计增量。','亿元','ytd','national'),
+('pbc_hh_short_flow_month','住户人民币短期贷款当月净增量','finance','金融统计数据报告，官方直接披露的当月增量。','亿元','monthly','national'),
+('pbc_hh_short_flow_ytd','住户人民币短期贷款年内净增量','finance','金融统计数据报告，官方直接披露的累计增量。','亿元','ytd','national'),
+('pbc_hh_long_flow_month','住户人民币中长期贷款当月净增量','finance','金融统计数据报告，官方直接披露的当月增量。','亿元','monthly','national'),
+('pbc_hh_long_flow_ytd','住户人民币中长期贷款年内净增量','finance','金融统计数据报告，官方直接披露的累计增量。','亿元','ytd','national'),
+('pbc_lpr_1y','1年期贷款市场报价利率（LPR）','finance','全国银行间同业拆借中心受权公布；月份对应报价发布月，不是个人住房贷款实际利率。','%','monthly','national'),
+('pbc_lpr_5y','5年期以上贷款市场报价利率（LPR）','finance','全国银行间同业拆借中心受权公布；月份对应报价发布月，不是个人住房贷款实际利率。','%','monthly','national'),
+('pbc_mortgage_rate','新发放商业性个人住房贷款加权平均利率','finance','全国季度内新发放商业性个人住房贷款加权平均利率，不等同季末单月利率。','%','quarterly','national'),
+('pbc_mortgage_rate_monthend','季末月个人住房贷款加权平均利率','finance','货币政策执行报告中的季末月利率，与季度加权平均利率分开。','%','monthly','national'),
+('pbc_gjj_deposit','住房公积金全年缴存额','finance','全国住房公积金年度报告（住建部、财政部、人民银行联合发布）；年度数据。','亿元','annual','national'),
+('pbc_gjj_withdrawal','住房公积金全年提取额','finance','全国住房公积金年度报告（住建部、财政部、人民银行联合发布）；年度数据。','亿元','annual','national'),
+('pbc_gjj_loan_issuance','住房公积金个人住房贷款发放额','finance','全国住房公积金年度报告（住建部、财政部、人民银行联合发布）；年度数据。','亿元','annual','national'),
+('pbc_gjj_loan_count','住房公积金个人住房贷款发放笔数','finance','全国住房公积金年度报告（住建部、财政部、人民银行联合发布）；年度数据。','万笔','annual','national'),
+('pbc_gjj_deposit_balance','住房公积金缴存余额','finance','全国住房公积金年度报告（住建部、财政部、人民银行联合发布）；年度数据。','亿元','period_end','national'),
+('pbc_gjj_loan_balance','住房公积金个人住房贷款余额','finance','全国住房公积金年度报告（住建部、财政部、人民银行联合发布）；年度数据。','亿元','period_end','national')
+ON CONFLICT(indicator_code) DO NOTHING;

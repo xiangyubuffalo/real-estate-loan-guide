@@ -45,3 +45,13 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests
 ```
 不要将 raw 目录、数据库 URL、API 密钥或其他凭证提交至仓库。
+
+## Phase 3：全国房地产金融与政策研究
+- 数据库迁移 `database/migrations/0005_finance.sql`：增加全国人民银行及住房公积金的官方源和金融指标。不改动原市场记录。复用版本表；新数据经过自动校验、变更数据进入 pending，既有当前版本不覆盖。
+- 金融 API：`GET /api/v1/finance/dashboard`（已审核通过的当前版本），`GET /api/v1/finance/coverage`（实际覆盖）。
+- 页面：`public/finance.html`、`#policy` 和 `#coverage`。数据来自 Neon，不在浏览器实时爬取。支持按系列、单位、时间口径筛选并导出。
+- 采集器：`python -m collectors.finance` 为只读官方目录检查；`--write` 使用 GitHub Actions 加密环境变量 NBS_DATABASE_URL 追加入库。只读模式无数据库连接。贷款和存款余额、净增量、季度贷款投向、LPR、季度及季末月按揭利率独立存储；新修订不覆盖当前已审核记录。
+- 住房公积金为年度数据（历史人工回填，2025 年报告待取得可靠原文，后续年度自动发现尚未接通）。
+- 2016Q2 贷款投向报告暂缺。个人购房贷款与个人住房贷款、房产开发和地产开发贷款与现行房地产开发贷款保留独立口径。住户中长期贷款不是住房贷款。
+- 事件研究排除事件当期，按月/季度比较前后完整窗口均值与上年同期差值；季节性对照不是反事实，不能据此前后对照推断因果。情景测算所有政策弹性和覆盖比例由研究者提供；未引入默认估计。
+- 测试：`python -m unittest discover -s tests -v`，`node --test tests/test_policy_analysis.js`。

@@ -16,7 +16,7 @@
 <button class="nav-button" data-page="secondhand"><span class="nav-icon">↔</span>二手房交易</button>
 <button class="nav-button" data-page="funding"><span class="nav-icon">◎</span>开发资金</button>
 <button class="nav-button" data-page="land"><span class="nav-icon">▧</span>土地购置（历史）</button>
-</nav><div class="side-bottom">官方数据 · 全国口径<br><a href="https://www.stats.gov.cn/sj/zxfb/" target="_blank" rel="noopener">国家统计局原始发布 ↗</a><br><a href="https://github.com/xiangyubuffalo/real-estate-loan-guide" target="_blank" rel="noopener">项目与采集代码 ↗</a></div></aside>
+</nav><div class="nav-caption">金融与研究</div><nav class="nav"><a class="nav-button" href="finance.html" style="text-decoration:none"><span class="nav-icon">◉</span>房地产金融</a><a class="nav-button" href="finance.html#policy" style="text-decoration:none"><span class="nav-icon">▤</span>政策效果分析</a></nav><div class="side-bottom">官方数据 · 全国口径<br><a href="https://www.stats.gov.cn/sj/zxfb/" target="_blank" rel="noopener">国家统计局原始发布 ↗</a><br><a href="https://github.com/xiangyubuffalo/real-estate-loan-guide" target="_blank" rel="noopener">项目与采集代码 ↗</a></div></aside>
 <main class="main"><header class="top"><div class="crumb">研究平台 / <b id="crumb">市场总览</b></div><div class="source-badge"><span class="dot"></span>国家统计局 · 全国</div></header>
 <div class="wrap"><div class="hero"><div><h1 id="title">房地产市场总览</h1><p id="subtitle">开发投资、供给、成交与资金的全国月度监测</p></div><div class="status"><strong id="latest">读取数据中</strong><span id="check">连接官方历史数据库</span></div></div>
 <div id="error" class="err hidden" role="alert"></div><div id="loading" class="panel loading">正在读取经核验的研究数据库，免费服务首次访问可能需要一些时间…</div>
@@ -134,7 +134,7 @@ function drawChart(){
  chartPoints=points.map((p,i)=>({x:x(i),p,vals:ss.map((s,j)=>({label:s.label,v:series[j][i]}))}));
 }
 $('chart').addEventListener('pointermove',e=>{if(!chartPoints.length)return;const r=e.currentTarget.getBoundingClientRect(),p=chartPoints.reduce((a,b)=>Math.abs(a.x-(e.clientX-r.left))<Math.abs(b.x-(e.clientX-r.left))?a:b);const t=$('tooltip');t.innerHTML='<b>'+esc(dateLabel(p.p))+'</b><div>'+p.vals.map(v=>esc(v.label)+'：'+(mode==='yoy'?pct(v.v):fmt(v.v))).join('<br>')+'</div>';t.style.display='block';t.style.left=Math.max(5,Math.min(r.width-210,p.x+8))+'px';t.style.top='20px';});$('chart').addEventListener('pointerleave',()=>$('tooltip').style.display='none');
-document.querySelectorAll('.nav-button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+document.querySelectorAll('.nav-button[data-page]').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
 $('period').onchange=()=>{active=$('period').value;if(from>active.slice(0,4)){from=active.slice(0,4);$('from').value=from;}render();};
 $('from').onchange=()=>{from=$('from').value;if(from>active.slice(0,4)){active=periods.filter(p=>p.slice(0,4)===from).at(-1);$('period').value=active;}render();};$('property').onchange=render;$('metric').onchange=render;$('same-month').onchange=render;
 document.querySelectorAll('#basis button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render();});$('toggle-history').onclick=()=>{expanded=!expanded;updateHistory();};
