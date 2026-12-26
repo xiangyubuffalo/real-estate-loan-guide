@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urljoin,urlsplit
 from lxml import html
-from .finance import fetch
+from .finance import fetch as fetch_once
 
 SPECS=[
  ('人民银行','https://www.pbc.gov.cn/goutongjiaoliu/113456/113469/index.html',r'/goutongjiaoliu/113456/113469/[^/]+/index\.html$'),
@@ -80,6 +80,16 @@ def parse(raw,url,title,agency):
   orgs=[x for x in ['中国人民银行','财政部','税务总局','金融监管总局','住房城乡建设部','自然资源部'] if x in body[-150:]]
  org='、'.join(orgs) if orgs else ('中国人民银行' if agency=='人民银行' else '财政部（来源机构，发文机关待复核）')
  return dict(policy_key=key(title,issued or pub),title=title,organization=org,issued_at=issued,published_at=pub,effective_at=eff,document_number=number,category=classify(title+' '+body[:300],agency),document_type='document',content_kind='notice_only' if re.search(r'附件[:：]',body[-300:]) else 'full',content=body,sha256=hashlib.sha256(body.encode()).hexdigest(),source_url=url,review_status='pending')
+def fetch(url):
+ # Transient government site timeouts should not terminate a daily check.
+ # A persistent error remains visible and causes a failed workflow.
+ for attempt in range(3):
+  try:return fetch_once(url)
+  except Exception as exc:
+   if attempt==2:raise
+   print('SOURCE RETRY',url,type(exc).__name__,attempt+1,flush=True)
+   time.sleep(2**(attempt+1))
+
 def collect():
  docs=[];errors=[];seen=set();keys=set()
  for agency,url,pat in SPECS:
