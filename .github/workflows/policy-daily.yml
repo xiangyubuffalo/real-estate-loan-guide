@@ -1,0 +1,52 @@
+name: Official real estate policy daily collection
+on:
+  schedule:
+    - cron: '15 10 * * *' # 18:15 Asia/Shanghai
+  workflow_dispatch:
+    inputs:
+      write_to_database:
+        description: 'Append source-verified policy documents to Neon (pending review)'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['.github/workflows/policy-daily.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: policy-daily-production
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.repository == 'xiangyubuffalo/real-estate-loan-guide' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: research-platform
+    steps:
+      - name: Checkout reviewed collector
+        uses: actions/checkout@v4
+        with:
+          ref: 'f431b11720531cd7649cd849167fbe1abad3b29e'
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check -r collectors/requirements.txt
+      - name: Validate collectors and analysis
+        run: |
+          python -m unittest discover -s tests -v
+          node --test tests/test_policy_analysis.js
+      - name: Read-only official source check
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.write_to_database)
+        run: python -m collectors.policy_daily
+      - name: Append policy records automatically
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.write_to_database)
+        env:
+          NBS_DATABASE_URL: ${{ secrets.NBS_DATABASE_URL }}
+        run: python -m collectors.policy_daily --write
