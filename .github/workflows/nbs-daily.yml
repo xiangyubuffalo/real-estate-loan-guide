@@ -31,7 +31,7 @@ jobs:
       - name: Checkout reviewed collector version
         uses: actions/checkout@v4
         with:
-          ref: 'aa76e88f2dfba6dbf717065161b6866c3917bc69' # reviewed research-platform-phase1 commit
+          ref: 'f02efd90d4b341a95aedfa553fd1cee23120cfaf' # reviewed research-platform-phase1 commit
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
