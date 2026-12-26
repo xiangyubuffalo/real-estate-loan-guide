@@ -111,16 +111,40 @@ def numeric(value, lower, upper):
     return str(d)
 
 
-def parse_report(raw, url, expected_end, expected_date, today=None):
+def official_table(raw, url, expected_end, expected_date, today=None, historical=False):
     url = canonical_url(INDEX, url)
     today = today or datetime.now(TZ).date()
     soup = BeautifulSoup(raw, "html.parser")
     meta_title = soup.find("meta", attrs={"name": re.compile("^ArticleTitle$", re.I)})
     meta_date = soup.find("meta", attrs={"name": re.compile("^PubDate$", re.I)})
-    if not (meta_title and meta_date):
+    if meta_title and meta_date:
+        end = period_from_title(meta_title.get("content", ""))
+        published = parse_date(meta_date.get("content", ""))
+    elif historical:
+        # Only the one-time backfill of already verified database source URLs uses
+        # older official templates. Verify the rendered title, explicit date, and exact caption.
+        titles = [x.get_text(strip=True) for x in soup.find_all(["title","h1","h2","h3"])]
+        old = re.compile(r"(\d{4})年(?:(?:1—(\d{1,2})月份)|上半年)?全国房地产开发投资(?:增长|下降|同比增长|同比下降)[\d.]+%")
+        periods = set()
+        for t in titles:
+            d = period_from_title(t)
+            if not d:
+                m = old.match(compact(t).replace("-", "—"))
+                if m:
+                    y, mo = int(m[1]), int(m[2]) if m[2] else (6 if "上半年" in t else 12)
+                    d = date(y, mo, calendar.monthrange(y,mo)[1])
+            if d:
+                periods.add(d)
+        visible_dates = set()
+        for node in soup.find_all(string=re.compile(r"20\d\d[-年/]\d{1,2}[-月/]\d{1,2}")):
+            txt = node.strip()
+            if re.fullmatch(r"(?:发布时间[:：]\s*)?20\d\d[-年/]\d{1,2}[-月/]\d{1,2}(?:日)?(?:\s+\d{1,2}:\d{2})?", txt):
+                visible_dates.add(parse_date(txt))
+        if periods != {expected_end} or expected_date not in visible_dates:
+            raise CollectionError("legacy publication title/date mismatch")
+        end, published = expected_end, expected_date
+    else:
         raise CollectionError("article lacks official title/date metadata")
-    end = period_from_title(meta_title.get("content", ""))
-    published = parse_date(meta_date.get("content", ""))
     if end != expected_end or published != expected_date or not end < published <= today:
         raise CollectionError("article date/period does not match release index")
     # Match the actual caption immediately preceding its table, not any similar rows elsewhere.
@@ -156,11 +180,16 @@ def parse_report(raw, url, expected_end, expected_date, today=None):
     table, title = tables[0]
     if any(other_title != title or fingerprint(other) != fingerprint(table) for other, other_title in tables[1:]):
         raise CollectionError("conflicting copies of official Table 1")
+    return url, end, published, title, table
+
+
+def parse_report(raw, url, expected_end, expected_date, today=None, historical=False):
+    url, end, published, title, table = official_table(raw, url, expected_end, expected_date, today, historical)
     records = {}
     header_seen = False
     for tr in table.find_all("tr"):
         cells = [compact(c.get_text()) for c in tr.find_all(["td", "th"], recursive=False)]
-        if cells == ["指标", "绝对量", "同比增长(%)"]:
+        if cells == ["指标", "绝对量", "同比增长(%)"] or (end.month == 12 and cells == ["指标", "绝对量", "比上年增长(%)"]):
             header_seen = True
         if not cells or cells[0] not in LABELS:
             continue
@@ -322,22 +351,30 @@ def run(check_only, known_period=None, probe_latest=False):
         for url, end, published in entries:
             raw = fetch(s, url)
             payload = parse_report(raw, url, end, published, today)
-            payloads.append(payload)
+            from collectors.nbs_detail import parse_detail
+            detail = parse_detail(raw, url, end, published, today, payload)
+            payloads.append((payload, detail))
             # Raw data are public; never print credentials or private DB data.
             print(json.dumps({"period": str(end), "official_source": url,
                               "html_sha256": hashlib.sha256(raw).hexdigest(),
-                              "records": len(payload["records"])}, ensure_ascii=False))
+                              "records": len(payload["records"]), "detail_records": len(detail["records"])}, ensure_ascii=False))
             time.sleep(1)
     if check_only:
         print(f"CHECK ONLY: parsed {len(payloads)} official report(s); no database writes")
         return 0
     # Read and validate the entire batch before touching production.
     with connect() as conn:
-        for payload in payloads:
+        from collectors.nbs_detail import ingest_detail
+        for payload, detail in payloads:
             result = ingest(conn, payload)
             print(json.dumps(result, default=str, ensure_ascii=False))
             if result["status"] != "success":
                 print("Review required; remaining periods were not published.", file=sys.stderr)
+                return 1
+            result = ingest_detail(conn, detail)
+            print(json.dumps(result, default=str, ensure_ascii=False))
+            if result["status"] != "success":
+                print("Detail indicators require review; existing public values preserved.", file=sys.stderr)
                 return 1
     return 0
 

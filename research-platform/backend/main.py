@@ -18,7 +18,7 @@ async def lifespan(app):
     yield
     pool.close()
 
-app = FastAPI(title="中国房地产研究平台 API", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="中国房地产研究平台 API", version="0.3.0", lifespan=lifespan)
 allowed = os.environ.get("CORS_ORIGINS","https://china-real-estate-research.onrender.com")
 app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in allowed.split(",")], allow_methods=["GET"], allow_headers=["Accept","Content-Type"])
 
@@ -60,17 +60,9 @@ def series(indicator_code: str = Query(min_length=3,max_length=80),adcode: str =
 def monthly(indicator_code: str = Query(min_length=3,max_length=80), adcode: str = Query(default="100000",pattern=r"^[0-9]{6,12}$")):
     with pool.connection() as conn:
         with conn.cursor() as cur:
-            cur.execute("""SELECT i.indicator_code,i.name_zh,r.adcode,m.period_start,m.period_end,
-              m.value_numeric AS value,i.default_unit AS unit,NULL AS yoy_percent,
-              d.source_url,d.published_at,v.version_no,p.source_url AS previous_source_url,
-              'derived_monthly' AS basis
-              FROM research.monthly_derived m JOIN research.indicators i ON i.id=m.indicator_id
-              JOIN research.regions r ON r.id=m.region_id
-              JOIN research.observation_versions v ON v.id=m.current_version_id
-              JOIN research.observation_versions pv ON pv.id=m.previous_version_id
-              JOIN research.source_documents d ON d.id=v.source_document_id
-              JOIN research.source_documents p ON p.id=pv.source_document_id
-              WHERE i.indicator_code=%s AND r.adcode=%s ORDER BY m.period_end DESC LIMIT 500""",(indicator_code,adcode))
+            if adcode != "100000":
+                return []
+            cur.execute("SELECT x.code AS indicator_code,i.name_zh,'100000' AS adcode,date_trunc('month',x.period)::date AS period_start,x.period AS period_end,x.monthly AS value,i.default_unit AS unit,NULL AS yoy_percent,x.source AS source_url,x.published AS published_at,x.version_no,x.previous_source AS previous_source_url,'derived_monthly' AS basis FROM (" + DASHBOARD_SQL + ") x JOIN research.indicators i ON i.indicator_code=x.code WHERE x.code=%s AND x.monthly IS NOT NULL ORDER BY x.period DESC LIMIT 500",(indicator_code,))
             return cur.fetchall()
 
 @app.get("/api/v1/market/coverage")
@@ -104,3 +96,40 @@ def ingestion_status():
                         WHERE s.source_code='nbs' AND v.review_status='pending' AND NOT v.is_current) AS pending_review
             """)
             return cur.fetchone()
+
+# All approved national NBS Table 1 data in one compact read-only request.
+# Derive a month only from adjacent same-year cumulative observations on additive flows.
+DASHBOARD_SQL = """
+WITH visible AS (
+ SELECT i.indicator_code AS code,i.default_unit AS unit,i.time_basis,o.period_end AS period,
+        v.value_numeric AS value,v.yoy_percent AS yoy,d.source_url AS source,d.published_at AS published,v.version_no,
+        CASE WHEN i.time_basis='ytd' AND i.indicator_code NOT LIKE 'nbs_re_construction%' THEN true ELSE false END AS additive
+ FROM research.observations o JOIN research.indicators i ON i.id=o.indicator_id
+ JOIN research.regions r ON r.id=o.region_id AND r.adcode='100000'
+ JOIN research.observation_versions v ON v.observation_id=o.id AND v.is_current
+ JOIN research.source_documents d ON d.id=v.source_document_id AND d.verification_status='verified'
+ WHERE i.indicator_code LIKE 'nbs_re_%' AND o.statistical_scope='total' AND o.dimension='{}'::jsonb
+  AND v.review_status='approved' AND v.quality_status='passed'
+), lagged AS (
+ SELECT *,lag(value) OVER w AS prev_value,lag(period) OVER w AS prev_period,lag(source) OVER w AS prev_source
+ FROM visible WINDOW w AS (PARTITION BY code ORDER BY period)
+)
+SELECT code,period,value,yoy,source,published,version_no,
+ CASE WHEN additive AND extract(month FROM period)>2 AND prev_period=date_trunc('month',period)::date-1
+      AND value>=prev_value THEN value-prev_value END AS monthly,
+ CASE WHEN additive AND extract(month FROM period)>2 AND prev_period=date_trunc('month',period)::date-1
+      AND value>=prev_value THEN prev_source END AS previous_source
+FROM lagged ORDER BY period,code
+"""
+
+@app.get("/api/v1/market/dashboard")
+def dashboard():
+    with pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""SELECT indicator_code AS code,name_zh AS name,category,default_unit AS unit,time_basis,
+               CASE WHEN time_basis='ytd' AND indicator_code NOT LIKE 'nbs_re_construction%' THEN true ELSE false END AS additive
+               FROM research.indicators WHERE indicator_code LIKE 'nbs_re_%' ORDER BY indicator_code""")
+            metrics=cur.fetchall()
+            cur.execute(DASHBOARD_SQL)
+            observations=cur.fetchall()
+            return {"indicators":metrics,"observations":observations}
