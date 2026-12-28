@@ -22,8 +22,12 @@ class TestCity(unittest.TestCase):
   self.assertNotIn(('creis_old_count','上海','2026-09'),by)
   self.assertNotIn(('creis_old_count','广州','2026-09'),by)
   self.assertEqual(by['creis_old_count','北京','2026-11']['precision'],'rounded')
+  self.assertEqual(by['creis_old_count','北京','2024-01']['precision'],'rounded')
+  self.assertEqual(by['creis_old_count','广州','2026-07']['value'],8968)
+  self.assertNotIn(('creis_old_count','广州','2024-01'),by)
   self.assertEqual(by['cric_old_area','上海','2026-10']['value'],186.35)
   for m in ("creis_new_count","creis_new_area"):
    for p in range(4,12):
     for c in CITIES.values():self.assertIn((m,c,f"2026-{p:02}"),by)
 if __name__=='__main__':unittest.main()
+

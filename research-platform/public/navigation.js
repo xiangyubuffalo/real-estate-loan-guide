@@ -15,6 +15,7 @@
  const flat=sections.flatMap(s=>s.groups.flatMap(g=>(g.items||[g.single]).map(item=>({item,section:s.label,group:g.label||''}))));
  function route(url){
   const u=new URL(url,'https://example.invalid/'),file=u.pathname.split('/').pop(),h=u.hash.slice(1),q=u.searchParams;
+  if(file==='city-official.html')return 'market-city';
   if(file==='policy.html'){const cat=q.get('category');return ['finance','gjj','tax','land','housing'].includes(cat)?'policy-'+cat:'policy-all'}
   if(file==='finance.html'){return h==='policy'?'policy-analysis':'finance-'+(['loan','hh','rate','gjj','coverage'].includes(h)?h:'loan')}
   if(file==='planned.html'){const p=q.get('section');return ['price','city','land','fiscal','economy','enterprise'].includes(p)?'planned-'+p:'planned-fiscal'}
@@ -62,3 +63,4 @@
  document.addEventListener("DOMContentLoaded",sync);
  sync();
 })(typeof window!=='undefined'?window:globalThis);
+
