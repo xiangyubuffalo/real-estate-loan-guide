@@ -43,7 +43,7 @@ const groups={
  inventory:['库存与去化','已竣工待售面积及销售速度代理',['inventory','inventory_residential','inventory_office','inventory_commercial']],
  funding:['开发企业资金','到位资金、国内贷款、预收款和按揭',['funding','funding_domestic_loans','funding_self_raised','funding_deposits','funding_mortgages','funding_foreign_capital']]
 };
-let market,finance,prices,cities;
+let market,finance,prices,cities,comparable;
 const readMarket=async()=>market??=await ResearchData.get('market/dashboard');
 const readFinance=async()=>finance??=await ResearchData.get('finance/dashboard');
 // The versioned repository snapshot can advance between Render deployments.
@@ -121,12 +121,52 @@ function priceRender(){
  out+=panel('城市价格指数明细',p+' · '+d.months.length+'期历史 / 70城市',table(['城市','新房环比','新房同比','二手环比','二手同比'],visible.map(r=>[E(r.c),span(r.m[0]-100),span(r.m[1]-100),span(r.m[3]-100),span(r.m[4]-100)]))+'<div class="note">'+link(mon.source)+' · 表1及表2，原始指数（100为基准）用于计算涨跌率。</div>');
  $('content').innerHTML=out;download(()=>exportCSV('70城房价_'+p+'.csv',['城市','统计期','新房环比指数','新房同比指数','新房年内平均指数','二手环比指数','二手同比指数','二手年内平均指数','发布日期','来源','SHA256'],rows0.map(r=>[r.c,p,...r.m,mon.published,mon.source,mon.sha256])));
 }
+function citySource(s,label='来源'){
+ try{const u=new URL(s);if(u.protocol==='https:'&&['fdc.fang.com','www.cih-index.com','www.haofangdp.com','www.stats.gov.cn'].includes(u.hostname))return '<a href="'+E(u.href)+'" target="_blank" rel="noopener noreferrer">'+E(label)+' ↗</a>'}catch{}
+ return '—';
+}
 function cityRender(){
+ const d=comparable,cs=d.cities,ms=[...d.metrics];
+ const records=[...d.records];
+ if(prices){
+  for(const [code,name,j] of [['nbs_new_yoy','新房价格同比',1],['nbs_old_yoy','二手住宅价格同比',4]]){
+   ms.push({code,name,provider:'国家统计局',unit:'%',scope:'70城住宅销售价格指数同比（指数减100）'});
+   for(const m of prices.months)for(const city of cs){
+    const val=m.values[prices.cities.indexOf(city)]?.[j];
+    if(Number.isFinite(val))records.push({city,period:m.period,metric:code,value:Number((val-100).toFixed(1)),precision:'reported',source:m.source,checked_at:m.published});
+   }
+  }
+ }
+ const lookup=new Map(records.map(r=>[[r.metric,r.period,r.city].join('|'),r]));
+ const find=(k,p,c)=>lookup.get([k,p,c].join('|'));
+ const allPeriods=[...new Set(records.map(r=>r.period))].sort(),primary=ms.slice(0,5);
+ const latest=allPeriods.slice().reverse().find(p=>primary.slice(0,4).every(m=>cs.every(c=>find(m.code,p,c))))||allPeriods.at(-1);
+ const p=state.cp||latest,metric=ms.find(m=>m.code===state.cm)||ms[0];
+ state.cp=p;state.cm=metric.code;
+ head('重点城市房地产市场','北京、上海、广州、深圳 · 同源指标、同月比较',p+' 统计期');
+ controls(select('cp','比较月份',allPeriods.slice().reverse().map(p=>[p,p]),p)+select('cm','趋势指标',ms.map(m=>[m.code,m.name]),metric.code)+select('cityWindow','历史窗口',[[6,'近6月'],[12,'近12月'],[24,'近24月'],[60,'全部可得']],state.cityWindow||12),(id,v)=>{state[id]=v;cityRender()});
+ const fval=(r,m)=>r?(r.precision==='rounded'?'约 ':'')+fmt(r.value,m.unit==='套'?0:2)+(m.unit==='%'?'%':''):'—';
+ const cell=(r,m)=>r?'<strong>'+E(fval(r,m))+'</strong>'+(r.yoy!=null?'<br>'+span(r.yoy)+' 同比':'')+'<br>'+citySource(r.source):'—';
+ let out='<p class="coverage-note">成交来自公开机构监测，不视为四地统一官方网签；同一列严格使用同一来源。约数、缺失与统计口径均保留。</p>';
+ out+=sectionLabel('当月横向比较','index.html?view=city&mode=official','地方官方统计');
+ out+=panel('成交与价格',p+' · 共 '+cs.length+' 城，量与价分别展示',table(['城市',...ms.map(m=>m.name+' / '+m.unit)],cs.map(c=>[E(c),...ms.map(m=>cell(find(m.code,p,c),m))])));
+ let history=range(p,+(state.cityWindow||12)).filter(q=>q>=allPeriods[0]);
+ out+='<div class="charts">'+chart(metric.name+' · 四城趋势',metric.provider+' · '+metric.scope,cs.map(c=>({name:c,data:history.map(q=>({p:q,v:find(metric.code,q,c)?.value}))})),metric.unit,false,metric.unit==='%')+chart(metric.name+' · '+p,'横向对比，不填补缺失',[{name:metric.name,data:cs.map(c=>({p:c,v:find(metric.code,p,c)?.value}))}],metric.unit,true,metric.unit==='%')+'</div>';
+ const coverage=ms.map(m=>{const pp=allPeriods.filter(q=>cs.every(c=>find(m.code,q,c)));return [E(m.name),E(m.provider),E(m.scope),E(pp.length),E(pp[0]||'—'),E(pp.at(-1)||'—')]});
+ out+=panel('数据覆盖与统计口径','仅四城均有观测的月份计入完整期数',table(['指标','来源','口径','完整月数','起始月','最新完整月'],coverage),d.notes.join(' '));
+ const historyRows=history.slice().reverse().map(q=>[E(q),...cs.map(c=>cell(find(metric.code,q,c),metric))]);
+ out+=panel('逐月明细',metric.name+' · '+metric.provider,table(['月份',...cs],historyRows),'当前为公开披露数据研究样本，克而瑞指标由克而瑞研究中心提供；不视为完整商业数据库或官方网签。');
+ out+=sectionLabel('相关研究')+topicGrid([['70城住宅房价','官方价格指数及涨跌扩散','index.html?view=price'],['地方官方统计','销售、开发、资金等原始样本（累计值）','index.html?view=city&mode=official']]);
+ $('content').innerHTML=out;
+ download(()=>exportCSV('四城同源监测_'+p+'.csv',['城市','统计期','指标','单位','值','精度','原报环比%','原报同比%','来源机构','统计口径','来源链接','核验或发布日期'],records.filter(r=>r.period<=p&&r.period>=history[0]).map(r=>{const m=ms.find(x=>x.code===r.metric);return [r.city,r.period,m.name,m.unit,r.value,r.precision,r.mom,r.yoy,m.provider,m.scope,r.source,r.checked_at]})));
+}
+
+function cityLocalRender(){
  const d=cities.documents,cs=['北京','上海','广州','深圳'];let city=cs.includes(state.city)?state.city:'北京';state.city=city;
  const records=d.filter(x=>x.city===city).sort((a,b)=>b.period.localeCompare(a.period));const periods=[...new Set(d.map(x=>x.period))].sort().reverse();state.cityPeriod=state.cityPeriod||periods[0];head('重点城市房地产市场','北上广深 · 地方统计部门官方公开样本；网签、库存后续逐源核验',records[0]?.period+' 最新样本');
- controls(select('cityPeriod','横向对比统计期',periods.map(p=>[p,p]),state.cityPeriod)+select('city','历史详情城市',cs.map(c=>[c,c]),city),(id,v)=>{state[id]=v;cityRender()});
+ controls(select('cityPeriod','横向对比统计期',periods.map(p=>[p,p]),state.cityPeriod)+select('city','历史详情城市',cs.map(c=>[c,c]),city),(id,v)=>{state[id]=v;cityLocalRender()});
  const types=['sales','secondhand','investment','starts','completions','funding'];let coverage=cs.map(c=>{const docs=d.filter(x=>x.city===c);return [E(c),E(docs.length),E(docs.map(x=>x.period).sort().at(-1)),...types.map(k=>E(docs.filter(x=>x.records.some(r=>r.code===k)).length))]});
- let out=info('当前为来源核验试点，并非完整城市月度数据库。地方统计和住建网签分开，部分投资只披露增速，绝对值保持缺失；不同城市最新年份/月份可能不同。')+panel('四城覆盖情况','样本报告数与指标报告期数',table(['城市','报告','最新统计期','销售','二手网签','投资','新开工','竣工','资金'],coverage));
+ let out='<p><a href="index.html?view=city">返回四城同源成交监测</a></p>'+info('当前为来源核验试点，并非完整城市月度数据库。地方统计和住建网签分开，部分投资只披露增速，绝对值保持缺失；不同城市最新年份/月份可能不同。')+panel('四城覆盖情况','样本报告数与指标报告期数',table(['城市','报告','最新统计期','销售','二手网签','投资','新开工','竣工','资金'],coverage));
  const compareRows=cs.map(c=>{let dd=d.filter(x=>x.city===c&&x.period===state.cityPeriod);return [E(c),...types.map(k=>{let v=dd.flatMap(x=>x.records).find(x=>x.code===k);return v?E(fmt(v.value,2))+' '+E(v.unit)+' · '+E(v.basis)+'<br>'+span(v.yoy):'—'})]});
  out+=panel('重点城市同统计期比较',state.cityPeriod+' · 官方披露值与同比；无数据保留缺失',table(['城市','销售面积','二手网签','开发投资','新开工','竣工','资金'],compareRows));
  out+='<div class="cards">'+types.map(k=>{const doc=records.find(x=>x.records.some(r=>r.code===k));const r=doc?.records.find(x=>x.code===k);return card(r?.name||({sales:'新建商品房销售',secondhand:'二手房网签面积',investment:'开发投资',starts:'新开工',completions:'竣工',funding:'到位资金'}[k]),fmt(r?.value),r?.unit||'',E(doc?.period||'暂缺')+' · '+E(r?.basis||'')+'<br>官方同比 '+span(r?.yoy)+'<br>'+link(doc?.url))}).join('')+'</div>';
@@ -157,7 +197,7 @@ const marketTopics=[
  ['库存与去化','待售面积、销售速度与库存变化','index.html?view=inventory'],
  ['开发企业资金','资金到位、贷款、预收款与按揭','index.html?view=funding'],
  ['70城住宅房价','新房与二手住宅价格、城市比对','index.html?view=price'],
- ['重点城市市场','北上广深销售、开发及网签数据','index.html?view=city',true]
+ ['重点城市市场','北上广深月度成交量、房价及地方统计','index.html?view=city']
 ];
 function topicGrid(topics){return '<div class="topicgrid">'+topics.map(([title,desc,href,pilot])=>'<a class="topic" href="'+E(href)+'"><div class="topic-top"><strong>'+E(title)+'</strong>'+(pilot?'<span class="pilot">试点</span>':'')+'</div><p>'+E(desc)+'</p><span class="go">查看专题 →</span></a>').join('')+'</div>'}
 function sectionLabel(label,href='',name=''){return '<div class="overview-label"><h2>'+E(label)+'</h2>'+(href?'<a href="'+E(href)+'">'+E(name)+' →</a>':'')+'</div>'}
@@ -191,7 +231,7 @@ function financeOverview(){
 async function init(){
  try{
   if(view==='price'){await readPrices();priceRender()}
-  else if(view==='city'){await readCities();cityRender()}
+  else if(view==='city'){if(query.get('mode')==='official'){await readCities();cityLocalRender()}else{comparable=await getJson('data/city-comparable.json');try{prices=await getJson('data/city-price.json')}catch{}cityRender()}}
   else if(view==='finance'){await readFinance();const p=query.get('period');if(periods(finance).includes(p))state.p=p;if(activeTopic){state.financeTopic=activeTopic;financeRender()}else financeOverview()}
   else if(view==='report'){await Promise.all([readMarket(),readFinance()]);try{await readPrices()}catch{}reportRender()}
   else{await readMarket();const p=query.get('period');if(periods(market).includes(p))state.p=p;if(view==='market')marketOverview();else marketRender()}

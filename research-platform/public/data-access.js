@@ -33,7 +33,7 @@
  const names={'market/dashboard':'市场','finance/dashboard':'金融','policies':'政策目录'};
  async function get(path){
    path=path.replace(/^\//,'');const file=files[path];
-   if(!file)return json(api+path,90000);
+   if(!file)return json(api+path,20000);
    let loaded;
    const live=json(api+path,95000).then(d=>{
      if(path==='policies'?(!d.policies?.length):(!d.indicators?.length||!d.observations?.length))throw Error('实时数据为空');
@@ -45,8 +45,14 @@
      return first;
    }catch(err){
      try{
-       const local=await json('data/snapshots/'+file+'.json',20000);
-       const data=unpack(local,path);
+       let local=await json('data/snapshots/'+file+'.json',20000);
+       let data=unpack(local,path);
+       // The daily Actions commit can precede a Render static deployment.
+       if(Date.now()-Date.parse(local.captured_at)>36*3600*1000){
+         try{const remote=await json('https://raw.githubusercontent.com/xiangyubuffalo/real-estate-loan-guide/research-platform-phase1/research-platform/public/data/snapshots/'+file+'.json',3500);
+           if(Date.parse(remote.captured_at)>Date.parse(local.captured_at)){const decoded=unpack(remote,path);local=remote;data=decoded}
+         }catch{}
+       }
        if(loaded)return loaded;
        states.set(path,{mode:'snapshot',name:names[path],at:local.captured_at,ready:false});
        notice();return data;
