@@ -4,7 +4,7 @@
 
 ## 开始任何任务前
 
-1. 阅读 [项目知识文档](docs/PROJECT_KNOWLEDGE.md)：目标、范围、架构、数据规范、当前进展、路线图和交付流程。
+1. 阅读 [项目知识文档](docs/PROJECT_KNOWLEDGE.md)：目标、范围、架构、数据规范、当前进展、路线图和交付流程。涉及第二阶段市场/金融/区域城市研究时，先读 [研究框架与开发规格](docs/PHASE2_RESEARCH_DESIGN.md)，这是2026-12-28的设计基线，非已上线功能。
 2. 确认当前分支和最新提交。默认分支 `main` 承载 GitHub Actions 工作流与历史网页；应用生产分支为 `research-platform-phase1`，实际应用位于 `research-platform/`。
 3. 以最新实际代码、生产库只读查询、Actions 与 Render 状态为准，不把历史 README、聊天记录或本知识文档中的快照当成实时事实。
 4. 优先复用现有 GitHub 仓库、Render 服务、Neon PostgreSQL 和采集工作流；不要未经用户同意新建仓库、收费服务或更换架构。
