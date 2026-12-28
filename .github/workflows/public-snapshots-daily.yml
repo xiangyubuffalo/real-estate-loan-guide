@@ -1,0 +1,50 @@
+name: Public data snapshot refresh
+on:
+  schedule:
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+    inputs:
+      publish_snapshot:
+        description: 'Publish verified snapshots (scheduled runs do this automatically)'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: public-data-snapshot
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - name: Checkout validated application code
+        uses: actions/checkout@v4
+        with:
+          ref: 250e3d94612835e5447f256786c335e515e6545d
+          path: collector
+          persist-credentials: false
+      - name: Checkout current production data
+        uses: actions/checkout@v4
+        with:
+          ref: research-platform-phase1
+          path: production
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refresh only public approved API payloads
+        run: python collector/research-platform/collectors/public_snapshots.py --target production/research-platform/public/data/snapshots
+      - name: Verify and publish changed snapshots
+        if: github.event_name == 'schedule' || inputs.publish_snapshot
+        working-directory: production
+        run: |
+          set -euo pipefail
+          files=(research-platform/public/data/snapshots/market.json research-platform/public/data/snapshots/finance.json research-platform/public/data/snapshots/policies.json)
+          if git diff --quiet -- "${files[@]}"; then echo "No changed public records"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "${files[@]}"
+          git commit -m 'data: update verified public API fallback snapshots'
+          git fetch origin research-platform-phase1
+          git rebase origin/research-platform-phase1
+          git push origin HEAD:research-platform-phase1
