@@ -3,14 +3,14 @@
 (function(root){
  'use strict';
  const policies=[['policy-all','全部政策','policy.html'],['policy-finance','金融政策','policy.html?category=finance'],['policy-gjj','公积金政策','policy.html?category=gjj'],['policy-tax','税收政策','policy.html?category=tax'],['policy-land','土地与城市更新政策','policy.html?category=land'],['policy-housing','住房建设与租赁政策','policy.html?category=housing']];
- const market=[['market-overview','市场总览','index.html#overview'],['market-property','物业细分','index.html#property'],['market-secondhand','二手房交易','index.html#secondhand'],['market-funding','开发资金','index.html#funding'],['planned-price','城市房价指数','planned.html?section=price',true],['planned-city','城市交易数据','planned.html?section=city',true]];
- const financial=[['finance-loan','房地产贷款','finance.html#loan'],['finance-hh','住户信贷','finance.html#hh'],['finance-rate','融资利率','finance.html#rate'],['finance-gjj','住房公积金','finance.html#gjj'],['finance-coverage','金融数据覆盖','finance.html#coverage']];
- const land=[['market-land','土地购置历史','index.html#land'],['planned-land','土地供应与成交','planned.html?section=land',true]];
+ const market=[['market-overview','形势总览','index.html'],['market-demand','需求与销售','index.html?view=demand'],['market-development','开发与供给','index.html?view=development'],['market-inventory','库存与去化','index.html?view=inventory'],['market-funding-new','企业资金','index.html?view=funding'],['market-price','70城房价','index.html?view=price'],['market-city','重点城市（试点）','index.html?view=city'],['market-property','物业细分','market-detail.html#property'],['market-secondhand','二手房交易','market-detail.html#secondhand'],['market-funding','原始资金指标','market-detail.html#funding']];
+ const financial=[['finance-workbench','金融形势总览','index.html?view=finance'],['finance-loan','房地产贷款','finance.html#loan'],['finance-hh','住户信贷','finance.html#hh'],['finance-rate','融资利率','finance.html#rate'],['finance-gjj','住房公积金','finance.html#gjj'],['finance-coverage','金融数据覆盖','finance.html#coverage']];
+ const land=[['market-land','土地购置历史','market-detail.html#land'],['planned-land','土地供应与成交','planned.html?section=land',true]];
  const other=[['planned-fiscal','财政数据','planned.html?section=fiscal',true],['planned-economy','宏观经济数据','planned.html?section=economy',true],['planned-enterprise','企业数据','planned.html?section=enterprise',true]];
  const effect=['policy-analysis','政策效果分析','finance.html#policy'];
  const sections=[
   {label:'房地产政策',icon:'01',groups:[{label:'政策资料库',items:policies},{single:effect}]},
-  {label:'房地产数据',icon:'02',groups:[{label:'市场数据',items:market},{label:'金融数据',items:financial},{label:'土地数据',items:land},...other.map(single=>({single}))]}
+  {label:'房地产数据',icon:'02',groups:[{label:'市场数据',items:market},{label:'金融数据',items:financial},{single:['research-report','市场与金融联动','index.html?view=report']},{label:'土地数据',items:land},...other.map(single=>({single}))]}
  ];
  const flat=sections.flatMap(s=>s.groups.flatMap(g=>(g.items||[g.single]).map(item=>({item,section:s.label,group:g.label||''}))));
  function route(url){
@@ -18,7 +18,9 @@
   if(file==='policy.html'){const cat=q.get('category');return ['finance','gjj','tax','land','housing'].includes(cat)?'policy-'+cat:'policy-all'}
   if(file==='finance.html'){return h==='policy'?'policy-analysis':'finance-'+(['loan','hh','rate','gjj','coverage'].includes(h)?h:'loan')}
   if(file==='planned.html'){const p=q.get('section');return ['price','city','land','fiscal','economy','enterprise'].includes(p)?'planned-'+p:'planned-fiscal'}
-  return 'market-'+(['overview','property','secondhand','funding','land'].includes(h)?h:'overview');
+  if(file==='market-detail.html'||['overview','property','secondhand','funding','land'].includes(h))return 'market-'+(['overview','property','secondhand','funding','land'].includes(h)?h:'overview');
+  const v=q.get('view');if(v==='report')return 'research-report';if(v==='finance')return 'finance-workbench';if(v==='funding')return 'market-funding-new';if(['demand','development','inventory','price','city'].includes(v))return 'market-'+v;
+  return 'market-overview';
  }
  function match(url){return flat.find(x=>x.item[0]===route(url))}
  function breadcrumb(url){const x=match(url);return x?[x.section,x.group,x.item[1]].filter(Boolean).join(' / '):''}

@@ -33,3 +33,5 @@
 - 应用代码：[research-platform-phase1](https://github.com/xiangyubuffalo/real-estate-loan-guide/tree/research-platform-phase1/research-platform)
 - 定时任务：[main/.github/workflows](https://github.com/xiangyubuffalo/real-estate-loan-guide/tree/main/.github/workflows)
 - [公开网站](https://china-real-estate-research.onrender.com/) · [公开 API 文档](https://china-real-estate-api.onrender.com/docs)
+
+- 2026-12-28 用户调整：M3 不做四大区域，以70城房价和重点城市为主；M1–M5 分批并行落实。详见设计文档最新实施说明。

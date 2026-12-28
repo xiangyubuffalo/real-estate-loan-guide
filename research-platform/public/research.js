@@ -1,0 +1,144 @@
+'use strict';
+const M=ResearchMath,$=id=>document.getElementById(id),api='https://china-real-estate-api.onrender.com/api/v1/';
+const P='nbs_re_', palette=['#276a9e','#0d897d','#c87c42','#845aaa'];
+const view=new URLSearchParams(location.search).get('view')||'market';
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,d=1)=>M.n(v)===null?'—':Number(v).toLocaleString('zh-CN',{maximumFractionDigits:d});
+const pct=v=>M.n(v)===null?'—':(v>0?'+':'')+fmt(v,1)+'%';
+const delta=v=>M.n(v)===null?'—':(v>0?'+':'')+fmt(v,1)+' 个百分点';
+const color=v=>M.n(v)===null?'':v>0?'pos':v<0?'neg':'';
+const span=v=>'<span class="'+color(v)+'">'+pct(v)+'</span>';
+const info=(msg)=>'<div class="statusbar">'+E(msg)+'</div>';
+const url=s=>{try{const u=new URL(s);return u.protocol==='https:'&&u.hostname.endsWith('.gov.cn')?u.href:null}catch{return null}};
+const link=(s,label='官方原文')=>url(s)?'<a href="'+E(url(s))+'" target="_blank" rel="noopener noreferrer">'+E(label)+' ↗</a>':'—';
+function getJson(path){return fetch(path,{signal:AbortSignal.timeout(120000)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()})}
+function panel(title,sub,body,note=''){return '<section class="panel"><div class="panelhead"><div><h2>'+E(title)+'</h2><p>'+E(sub)+'</p></div></div>'+body+(note?'<div class="note">'+E(note)+'</div>':'')+'</section>'}
+function table(headers,rows){return '<div class="table-scroll"><table><thead><tr>'+headers.map(h=>'<th>'+E(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+function card(label,value,unit,detail){return '<article class="card"><div class="metric">'+E(label)+'</div><div class="number">'+E(value)+' <small>'+E(unit)+'</small></div><div class="detail">'+detail+'</div></article>'}
+function chart(title,sub,series,unit,bar=false,zero=false){
+ const points=Array.from(new Set(series.flatMap(s=>s.data.map(x=>x.p)))).sort();
+ const vals=series.flatMap(s=>s.data.map(x=>M.n(x.v))).filter(x=>x!==null);
+ if(!vals.length)return panel(title,sub,'<div class="note">该区间没有可比观测。</div>');
+ let min=Math.min(...vals),max=Math.max(...vals);if(zero||bar){min=Math.min(0,min);max=Math.max(0,max)}
+ if(min===max){min-=1;max+=1}const lo=min-(max-min)*.09,hi=max+(max-min)*.09;
+ const W=620,H=230,L=76,R=14,T=14,B=34,x=i=>L+(W-L-R)*(i+.5)/points.length,y=v=>T+(H-T-B)*(hi-v)/(hi-lo);
+ const labels=Array.from({length:5},(_,i)=>lo+(hi-lo)*i/4);
+ let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+E(title)+'">';
+ for(const v of labels)svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e3eaef"/><text x="'+(L-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+E(fmt(v))+'</text>';
+ if(lo<0&&hi>0)svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(0)+'" y2="'+y(0)+'" stroke="#a4b6c0"/>';
+ points.forEach((p,i)=>{if(i===0||i===points.length-1||i%Math.ceil(points.length/6)===0)svg+='<text x="'+x(i)+'" y="'+(H-9)+'" text-anchor="middle">'+E(p)+'</text>'});
+ series.forEach((s,si)=>{const map=new Map(s.data.map(v=>[v.p,v.v])),c=palette[si%palette.length];let path='',prev=false;
+ points.forEach((p,i)=>{const v=M.n(map.get(p));if(v===null){prev=false;return}const xx=x(i),yy=y(v);if(bar){const w=Math.max(2,Math.min(26,(W-L-R)/points.length*.72/series.length));svg+='<rect x="'+(xx+(si-(series.length-1)/2)*w-w/2)+'" y="'+Math.min(yy,y(0))+'" width="'+w+'" height="'+Math.max(1,Math.abs(yy-y(0)))+'" fill="'+c+'"><title>'+E(p+' '+s.name+' '+fmt(v)+' '+unit)+'</title></rect>'}else{path+=(prev?' L':' M')+xx+' '+yy;prev=true;svg+='<circle cx="'+xx+'" cy="'+yy+'" r="2.6" fill="'+c+'"><title>'+E(p+' '+s.name+' '+fmt(v)+' '+unit)+'</title></circle>'}});
+ if(!bar)svg+='<path d="'+path+'" stroke="'+c+'" stroke-width="2.2" fill="none" stroke-linejoin="round"/>';});
+ svg+='</svg>';
+ return panel(title,sub,'<div class="plot">'+svg+'</div><div class="legend">'+series.map((s,i)=>'<span><i class="sw" style="background:'+palette[i%palette.length]+'"></i>'+E(s.name)+' · '+E(unit)+'</span>').join('')+'</div>');
+}
+function select(id,label,options,value){return '<label>'+E(label)+'<select id="'+id+'">'+options.map(([v,t])=>'<option value="'+E(v)+'" '+(String(v)===String(value)?'selected':'')+'>'+E(t)+'</option>').join('')+'</select></label>'}
+function controls(html,handler){$('controls').innerHTML=html;$('controls').classList.remove('hidden');$('controls').querySelectorAll('select').forEach(s=>s.onchange=()=>handler(s.id,s.value));}
+function head(title,sub,stamp){document.title=title+' · 中国房地产研究';$('title').textContent=title;$('subtitle').textContent=sub;$('stamp').innerHTML=E(stamp)}
+const groups={
+ overview:['全国市场形势','销售、开发、库存、资金',['sales_area','sales_value','investment','starts','inventory','funding']],
+ demand:['需求与销售','销售量价、住宅与非住宅、二手房',['sales_area','sales_value','sales_area_residential','sales_value_residential','secondhand_area']],
+ development:['开发与供给','投资、开工、施工、竣工',['investment','investment_residential','starts','construction','completions']],
+ inventory:['库存与去化','已竣工待售面积及销售速度代理',['inventory','inventory_residential','inventory_office','inventory_commercial']],
+ funding:['开发企业资金','到位资金、国内贷款、预收款和按揭',['funding','funding_domestic_loans','funding_self_raised','funding_deposits','funding_mortgages','funding_foreign_capital']]
+};
+let market,finance,prices,cities;
+const readMarket=async()=>market??=await getJson(api+'market/dashboard');
+const readFinance=async()=>finance??=await getJson(api+'finance/dashboard');
+const readPrices=async()=>prices??=await getJson('data/city-price.json');
+const readCities=async()=>cities??=await getJson('data/city-market.json');
+const meta=(data,code)=>data.indicators.find(x=>x.code===code);
+const rows=(data,code)=>data.observations.filter(x=>x.code===code).sort((a,b)=>a.period.localeCompare(b.period));
+const map=(data,code)=>M.index(rows(data,code));
+function periods(data){return [...new Set(data.observations.map(r=>M.key(r.period)))].sort()}
+const range=(p,count)=>Array.from({length:count},(_,i)=>M.shift(p,i-count+1));
+function exportCSV(name,headers,data){const q=v=>'"'+String(v??'').replaceAll('"','""')+'"';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[headers,...data].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function download(handler){const b=document.createElement('button');b.textContent='导出 CSV';b.onclick=handler;$('controls').append(b)}
+let state={p:null,months:36,topic:groups[view]?view:'overview',metric:null,city:'北京',kind:'new',basis:'yoy',sample:'focus',financeTopic:'loan',other:'上海'};
+function marketRender(){
+ const data=market,topic=state.topic,g=groups[topic],ps=periods(data);
+ const p=state.p??ps.at(-1);state.p=p;const keys=g[2].filter(k=>meta(data,P+k));let code=state.metric&&keys.includes(state.metric)?state.metric:keys[0];state.metric=code;
+ head(g[0],g[1]+' · 全国官方月度历史',p+(M.mm(p)===2?'（1—2月）':' 统计期'));
+ controls(select('p','统计期',ps.slice().reverse().map(x=>[x,x]),p)+select('metric','重点指标',keys.map(k=>[k,meta(data,P+k).name]),code)+select('months','历史窗口',[[12,'近12月'],[36,'近36月'],[60,'近60月'],[144,'全部历史']],state.months),(id,v)=>{state[id]=v;marketRender()});
+ let mp=map(data,P+code),m=meta(data,P+code),periodsIn=range(p,+state.months).filter(p=>M.mm(p)!==1);
+ let cards=keys.map(k=>{const a=meta(data,P+k),pt=M.marketPoint(map(data,P+k),p,a.additive),r=pt.row;const v=a.additive?pt.amount:M.n(r?.value);return card(a.name,fmt(v),a.unit,E(a.additive?pt.basis:a.time_basis==='period_end'?'期末值':'累计覆盖面积')+' · '+(a.additive?'推算同比 '+span(pt.monthlyYoy):'官方同比 '+span(r?.yoy))+'<br>官方'+(a.time_basis==='period_end'?'期末值':'累计值')+' '+fmt(r?.value)+' '+E(a.unit)+' · 官方同比 '+span(r?.yoy)+'<br>'+link(r?.source))}).join('');
+ let chartData=periodsIn.map(x=>({p:x,v:m.additive?M.amount(mp.get(x),true):M.n(mp.get(x)?.value)}));
+ let out=info('流量默认展示单月差分；1—2月合并，不拆月。官方累计同比与公布值推算同比分列；库存和施工面积不差分。')+'<div class="cards">'+cards+'</div>';
+ out+='<div class="charts">'+chart(m.name,m.additive?'当期差分（1—2月合计）':'官方发布值',[{name:m.name,data:chartData}],m.unit,m.additive)+chart(m.name+' · 同比',m.additive?'官方累计同比与公布值推算当期同比':'官方可比同比',[{name:'官方同比',data:periodsIn.map(x=>({p:x,v:mp.get(x)?.yoy}))},...(m.additive?[{name:'推算当期同比',data:periodsIn.map(x=>({p:x,v:M.marketPoint(mp,x,true).monthlyYoy}))}]:[])],'%',false,true)+'</div>';
+ if(m.additive){
+ const years=[...new Set(periodsIn.map(M.yr))].slice(-4);const months=Array.from({length:11},(_,i)=>String(i+2).padStart(2,'0'));
+ out+=chart('历年同期比较 · '+m.name,'1—2月合并；同月份横向对比',years.map(y=>({name:String(y),data:months.map(m=>({p:m,v:M.amount(mp.get(y+'-'+m),true)}))})),m.unit);
+ }
+ if(topic==='demand'||topic==='overview'){
+ let a=map(data,P+'sales_area'),v=map(data,P+'sales_value');out+=chart('新建商品房成交均价（推算）','同统计期销售额 / 销售面积，受成交结构影响，不等于房价指数',[{name:'成交均价',data:periodsIn.map(x=>({p:x,v:M.ratio(M.amount(v.get(x),true),M.amount(a.get(x),true),10000)}))}],'元/平方米');
+ }
+ if(topic==='inventory'||topic==='overview'){
+ const inv=map(data,P+'inventory'),sales=map(data,P+'sales_area');out+=chart('待售面积 / 销售速度代理','已竣工待售面积 ÷ 过去12个完整月新建商品房销售月均面积（非实际现房去化周期）',[{name:'库存销售速度代理',data:periodsIn.map(x=>({p:x,v:M.ratio(inv.get(x)?.value,M.windowTotal(sales,x,12),12)}))}],'月');
+ }
+ if(topic==='funding'){
+ const total=map(data,P+'funding'),parts=keys.filter(k=>k!=='funding');out+=chart('资金来源占比','同统计期官方累计分项 / 到位资金总额，分项并非穷尽',parts.map(k=>({name:meta(data,P+k).name.replace('开发企业到位资金·',''),data:periodsIn.map(x=>({p:x,v:M.ratio(map(data,P+k).get(x)?.value,total.get(x)?.value,100)}))})),'%',false,true)
+ }
+ let detail=periodsIn.slice().reverse().map(x=>{let pt=M.marketPoint(mp,x,m.additive),r=pt.row;return [E(x),E(fmt(r?.value)),span(r?.yoy),E(fmt(pt.amount)),span(pt.monthlyYoy),E(r?.published??'—'),link(r?.source),link(r?.previous_source,'上期原文')]});
+ out+=panel('指标数据与来源',m.name+' · '+m.unit,table(['统计期','官方值','官方同比','当期值/差分','推算当期同比','发布日期','原文','差分依据'],detail),'推算同比使用公布绝对量，不等同统计局可比口径。没有相邻累计期、非累加量及无可比基数显示缺失。');
+ $('content').innerHTML=out;download(()=>exportCSV('市场_'+code+'.csv',['统计期','指标','单位','官方值','官方同比%','当期值','推算同比%','统计口径','官方原文','上期原文','版本'],periodsIn.map(x=>{const pt=M.marketPoint(mp,x,m.additive),r=pt.row;return [x,m.name,m.unit,r?.value,r?.yoy,pt.amount,pt.monthlyYoy,m.additive?pt.basis:m.time_basis,r?.source,r?.previous_source,r?.version_no]})));
+}
+const finGroups={loan:['房地产信贷',['pbc_re_total','pbc_re_mortgage','pbc_re_development']],household:['居民信贷',['pbc_household_long','pbc_household','pbc_household_deposits','pbc_hh_long_flow_month','pbc_hh_long_flow_ytd']],rate:['住房融资成本',['pbc_lpr_5y','pbc_lpr_1y','pbc_mortgage_rate','pbc_mortgage_rate_monthend']],gjj:['住房公积金',['pbc_gjj_loan_balance','pbc_gjj_loan_issuance','pbc_gjj_deposit','pbc_gjj_withdrawal']]};
+function financeRender(){
+ let d=finance,ps=periods(d),p=state.p??ps.at(-1);state.p=p;
+ let group=finGroups[state.financeTopic],codes=group[1].filter(k=>meta(d,k));let code=codes.includes(state.metric)?state.metric:codes[0];state.metric=code;
+ head('房地产金融 · '+group[0],'分别展示余额、增量、利率和年度数据；按各指标实际发布期',p+' 截止统计期');
+ controls(select('financeTopic','专题',Object.entries(finGroups).map(([k,g])=>[k,g[0]]),state.financeTopic)+select('p','截止期',ps.slice().reverse().map(x=>[x,x]),p)+select('metric','重点指标',codes.map(k=>[k,meta(d,k).name]),code)+select('months','历史窗口',[[12,'近12月'],[36,'近36月'],[60,'近60月'],[144,'全部历史']],state.months),(id,v)=>{state[id]=v;financeRender()});
+ let cards=codes.map(k=>{let a=meta(d,k),r=M.latestAt(rows(d,k),p);return card(a.name,fmt(r?.value,2),a.unit,E(M.key(r?.period??'—'))+' · '+E(a.time_basis)+'<br>官方同比 '+span(r?.yoy)+'<br>'+link(r?.source))}).join('');
+ let a=meta(d,code),mp=map(d,code),records=rows(d,code).filter(r=>M.key(r.period)<=p&&M.key(r.period)>=M.shift(p,1-Number(state.months)));
+ let out=info('各金融指标发布频率不同，卡片显示实际统计期。住户中长期贷款仅作居民信贷代理，不能替代个人住房贷款。')+'<div class="cards">'+cards+'</div><div class="charts">'+chart(a.name,'官方值 · '+a.time_basis,[{name:a.name,data:records.map(r=>({p:M.key(r.period),v:r.value}))}],a.unit)+chart(a.name+' · 官方同比','未公布的同比保持缺失',[{name:'官方同比',data:records.map(r=>({p:M.key(r.period),v:r.yoy}))}],'%',false,true)+'</div>';
+ if(['pbc_re_total','pbc_re_mortgage','pbc_re_development'].includes(code))out+=chart('季度余额净变动','相邻季度余额差；含还款、核销、转让等，并非新增发放',[{name:'季度净变动',data:records.map(r=>({p:M.key(r.period),v:M.quarterlyNet(mp,r.period)}))}],'亿元',true);
+ out+=panel('金融原始观测',a.description||a.name,table(['统计期','官方值','单位','官方同比','发布日','来源','版本'],records.slice().reverse().map(r=>[E(r.period),E(fmt(r.value,2)),E(a.unit),span(r.yoy),E(r.published),link(r.source),E(r.version_no)])));
+ out+='<div class="statusbar"><a href="finance.html#loan">原金融详细查询</a> · <a href="finance.html#coverage">金融指标历史覆盖</a> · <a href="finance.html#policy">政策效果分析</a></div>';$('content').innerHTML=out;
+ download(()=>exportCSV('金融_'+code+'.csv',['统计期','指标','数值','单位','官方同比','口径','发布日期','官方原文','版本'],records.map(r=>[r.period,a.name,r.value,a.unit,r.yoy,a.time_basis,r.published,r.source,r.version_no])));
+}
+const focus=['北京','上海','广州','深圳','杭州','成都','武汉','郑州','重庆','沈阳'];
+function priceRender(){
+ let d=prices,p=state.p??d.months.at(-1).period;state.p=p;let mon=d.months.find(x=>x.period===p);let j=(state.kind==='new'?0:3)+(state.basis==='yoy'?1:0);let label=state.kind==='new'?'新建商品住宅':'二手住宅',basis=state.basis==='yoy'?'同比':'环比';head('70城住宅价格监测','重点城市价格走势、涨跌扩散、城市对比；指数变动并非成交均价',p+' · '+mon.published+'发布');
+ controls(select('p','统计期',d.months.slice().reverse().map(x=>[x.period,x.period]),p)+select('kind','市场',[['new','新房'],['old','二手住宅']],state.kind)+select('basis','价格变化',[['yoy','同比'],['mom','环比']],state.basis)+select('sample','排名范围',[['focus','重点10城'],['all','全部70城']],state.sample)+select('city','趋势对比城市',d.cities.map(c=>[c,c]),state.city)+select('other','另一城市',d.cities.map(c=>[c,c]),state.other),(id,v)=>{state[id]=v;priceRender()});
+ const b=M.priceBreadth(mon.values,j),rows0=d.cities.map((c,i)=>({c,v:mon.values[i][j],m:mon.values[i]}));
+ let out=info('价格指数以100为持平基准；城市涨跌数为全部70城统计，不代表全国加权价格指数。来源为经过结构校验的官方历史快照。')+'<div class="cards">'+card(label+basis+'上涨',b.up,'城','70城样本')+card('持平',b.flat,'城','70城样本')+card('下降',b.down,'城','70城样本')+'</div>';
+ const selected=[...new Set([state.city,state.other,'广州','深圳'])];out+=chart('重点城市价格变化 · '+label,'官方指数减100 · '+basis,selected.map(c=>({name:c,data:d.months.map(m=>({p:m.period,v:m.period<=p?Number((m.values[d.cities.indexOf(c)][j]-100).toFixed(1)):null}))})),'%',false,true);
+ out+='<div class="charts">'+chart('70城上涨、持平、下降城市数','完整样本扩散趋势',['up','flat','down'].map((k,i)=>({name:['上涨','持平','下降'][i],data:d.months.filter(x=>x.period<=p).map(m=>({p:m.period,v:M.priceBreadth(m.values,j)[k]}))})),'城')+chart('重点城市当期对比',p+' · '+label+basis,[{name:'指数变化',data:rows0.filter(r=>focus.includes(r.c)).map(r=>({p:r.c,v:r.v-100}))}],'%',true,true)+'</div>';
+ const visible=rows0.filter(r=>state.sample==='all'||focus.includes(r.c)).sort((a,b)=>b.v-a.v);
+ out+=panel('城市价格指数明细',p+' · '+d.months.length+'期历史 / 70城市',table(['城市','新房环比','新房同比','二手环比','二手同比'],visible.map(r=>[E(r.c),span(r.m[0]-100),span(r.m[1]-100),span(r.m[3]-100),span(r.m[4]-100)]))+'<div class="note">'+link(mon.source)+' · 表1及表2，原始指数（100为基准）用于计算涨跌率。</div>');
+ $('content').innerHTML=out;download(()=>exportCSV('70城房价_'+p+'.csv',['城市','统计期','新房环比指数','新房同比指数','新房年内平均指数','二手环比指数','二手同比指数','二手年内平均指数','发布日期','来源','SHA256'],rows0.map(r=>[r.c,p,...r.m,mon.published,mon.source,mon.sha256])));
+}
+function cityRender(){
+ const d=cities.documents,cs=['北京','上海','广州','深圳'];let city=cs.includes(state.city)?state.city:'北京';state.city=city;
+ const records=d.filter(x=>x.city===city).sort((a,b)=>b.period.localeCompare(a.period));head('重点城市房地产市场','北上广深 · 地方统计部门官方公开样本；网签、库存后续逐源核验',records[0]?.period+' 最新样本');
+ controls(select('city','重点城市',cs.map(c=>[c,c]),city),(id,v)=>{state[id]=v;cityRender()});
+ const types=['sales','secondhand','investment','starts','completions','funding'];let coverage=cs.map(c=>{const docs=d.filter(x=>x.city===c);return [E(c),E(docs.length),E(docs.map(x=>x.period).sort().at(-1)),...types.map(k=>E(docs.filter(x=>x.records.some(r=>r.code===k)).length))]});
+ let out=info('当前为来源核验试点，并非完整城市月度数据库。地方统计和住建网签分开，部分投资只披露增速，绝对值保持缺失；不同城市最新年份/月份可能不同。')+panel('四城覆盖情况','样本报告数与指标报告期数',table(['城市','报告','最新统计期','销售','二手网签','投资','新开工','竣工','资金'],coverage));
+ out+='<div class="cards">'+types.map(k=>{const doc=records.find(x=>x.records.some(r=>r.code===k));const r=doc?.records.find(x=>x.code===k);return card(r?.name||({sales:'新建商品房销售',secondhand:'二手房网签面积',investment:'开发投资',starts:'新开工',completions:'竣工',funding:'到位资金'}[k]),fmt(r?.value),r?.unit||'',E(doc?.period||'暂缺')+' · '+E(r?.basis||'')+'<br>官方同比 '+span(r?.yoy)+'<br>'+link(doc?.url))}).join('')+'</div>';
+ let all=records.flatMap(doc=>doc.records.map(r=>({doc,r})));out+=panel(city+' · 原始指标样本','年度与月报累计值分别标注',table(['统计期','指标','口径','官方值','单位','官方同比','发布日期','官方来源'],all.map(({doc,r})=>[E(doc.period),E(r.name),E(r.basis),E(fmt(r.value,2)),E(r.unit),span(r.yoy),E(doc.published),link(doc.url)])));
+ out+=panel('待接入的城市交易数据','当前未宣称已完成历史网签采集','<div class="note"><a href="https://zjw.beijing.gov.cn/bjjs/fdcjy/wqht/fcsjtj/index.shtml" target="_blank" rel="noopener">北京住建委交易统计</a> · <a href="https://zfcj.gz.gov.cn/zfcj/ygjy/" target="_blank" rel="noopener">广州阳光家缘</a> · <a href="https://fdc.zjj.sz.gov.cn/" target="_blank" rel="noopener">深圳房地产信息平台</a>；上海官方交易统计待进一步核验。</div>');
+ $('content').innerHTML=out;download(()=>exportCSV('重点城市_'+city+'.csv',['城市','统计期','指标','口径','值','单位','同比','发布日期','来源','SHA256'],all.map(({doc,r})=>[doc.city,doc.period,r.name,r.basis,r.value,r.unit,r.yoy,doc.published,doc.url,doc.sha256])));
+}
+function reportRender(){
+ let data=market,fin=finance,ps=periods(data),p=state.p??ps.at(-1);state.p=p;
+ head('市场与金融联动观察','基于实际官方指标生成结构化观察，不推断因果、不自动预测',p+' 市场统计期');
+ controls(select('p','市场统计期',ps.slice().reverse().map(x=>[x,x]),p),(id,v)=>{state[id]=v;reportRender()});
+ let specs=[['sales_area','需求与销售'],['investment','投资与开发'],['starts','新开工'],['inventory','库存'],['funding','企业资金']];let out=info('同频率观察：季度住房贷款余额与完整季度销售数据对照；月度LPR与市场流量各自展示；指标只反映相伴变化。')+'<section class="panel"><div class="panelhead"><h2>月度观测摘要</h2></div>';
+ for(const [k,name] of specs){let m=meta(data,P+k),mp=map(data,P+k),pt=M.marketPoint(mp,p,m.additive),r=pt.row,prev=mp.get(M.shift(p,-1));out+='<div class="reportitem"><strong>'+E(name)+'</strong><p>官方'+(m.time_basis==='period_end'?'期末值':'累计值')+' '+fmt(r?.value)+' '+E(m.unit)+'；官方同比 '+span(r?.yoy)+'，较前一发布期变化 '+E(M.n(r?.yoy)!==null&&M.n(prev?.yoy)!==null?delta(r.yoy-prev.yoy):'—')+'。'+(m.additive?'当期推算值 '+fmt(pt.amount)+' '+E(m.unit)+'，推算同比 '+span(pt.monthlyYoy)+'。':'')+' '+link(r?.source)+'</p></div>'}
+ let price=prices?.months.find(x=>x.period===p);if(price){let b=M.priceBreadth(price.values,1),c=M.priceBreadth(price.values,4);out+='<div class="reportitem"><strong>城市价格扩散</strong><p>新房同比上涨 '+b.up+' 城、持平 '+b.flat+' 城、下降 '+b.down+' 城；二手住宅上涨 '+c.up+' 城、持平 '+c.flat+' 城、下降 '+c.down+' 城。'+link(price.source)+'</p></div>'}
+ out+='</section>';const sales=map(data,P+'sales_area'),mort=map(fin,'pbc_re_mortgage'),lpr=map(fin,'pbc_lpr_5y'),dev=map(fin,'pbc_re_development'),invest=map(data,P+'investment');
+ const months=range(p,36),qs=range(p,60).filter(x=>[3,6,9,12].includes(M.mm(x)));
+ out+='<div class="charts">'+chart('新房销售 · 共同季度','完整季度销售面积（Q1含1—2月合期）',[{name:'季度销售面积',data:qs.map(x=>({p:x,v:M.windowTotal(sales,x,3)}))}],'万平方米',true)+chart('住房贷款 · 共同季度','相邻季度余额净变动（非新发放）',[{name:'个人住房贷款余额净变动',data:qs.map(x=>({p:x,v:M.quarterlyNet(mort,x)}))}],'亿元',true)+'</div><div class="charts">'+chart('开发投资 · 共同季度','完整季度开发投资',[{name:'开发投资',data:qs.map(x=>({p:x,v:M.windowTotal(invest,x,3)}))}],'亿元',true)+chart('开发贷款 · 共同季度','余额净变动（非发放额）',[{name:'开发贷款季度净变动',data:qs.map(x=>({p:x,v:M.quarterlyNet(dev,x)}))}],'亿元',true)+'</div><div class="charts">'+chart('销售当期同比（推算）','公布绝对值差分推算，不等同官方可比同比',[{name:'销售当期同比',data:months.filter(x=>M.mm(x)!==1).map(x=>({p:x,v:M.marketPoint(sales,x,true).monthlyYoy}))}],'%',false,true)+chart('住房融资环境','5年以上LPR实际发布月份',[{name:'5年以上LPR',data:months.map(x=>({p:x,v:lpr.get(x)?.value}))}],'%',false)+'</div>';
+ out+=panel('政策和研究衔接','保留既有政策事件及情景测算工具','<div class="note"><a href="finance.html#policy">前往政策效果分析</a> · <a href="policy.html">查看政策数据库</a>。历史共变及滞后不能单独识别政策效果。</div>');$('content').innerHTML=out;
+}
+async function init(){
+ try{
+  if(view==='price'){await readPrices();priceRender()}
+  else if(view==='city'){await readCities();cityRender()}
+  else if(view==='finance'){await readFinance();financeRender()}
+  else if(view==='report'){await Promise.all([readMarket(),readFinance()]);try{await readPrices()}catch{}reportRender()}
+  else{await readMarket();marketRender()}
+ }catch(e){$('error').classList.remove('hidden');$('error').textContent='数据读取失败：'+e.message+'。请稍后刷新重试。';$('content').innerHTML='';$('stamp').textContent='暂不可用'}
+}
+init();
