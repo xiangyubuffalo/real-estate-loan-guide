@@ -44,8 +44,8 @@ const groups={
  funding:['开发企业资金','到位资金、国内贷款、预收款和按揭',['funding','funding_domestic_loans','funding_self_raised','funding_deposits','funding_mortgages','funding_foreign_capital']]
 };
 let market,finance,prices,cities;
-const readMarket=async()=>market??=await getJson(api+'market/dashboard');
-const readFinance=async()=>finance??=await getJson(api+'finance/dashboard');
+const readMarket=async()=>market??=await ResearchData.get('market/dashboard');
+const readFinance=async()=>finance??=await ResearchData.get('finance/dashboard');
 // The versioned repository snapshot can advance between Render deployments.
 const readPrices=async()=>{
  if(prices)return prices;
@@ -195,6 +195,7 @@ async function init(){
   else if(view==='finance'){await readFinance();const p=query.get('period');if(periods(finance).includes(p))state.p=p;if(activeTopic){state.financeTopic=activeTopic;financeRender()}else financeOverview()}
   else if(view==='report'){await Promise.all([readMarket(),readFinance()]);try{await readPrices()}catch{}reportRender()}
   else{await readMarket();const p=query.get('period');if(periods(market).includes(p))state.p=p;if(view==='market')marketOverview();else marketRender()}
- }catch(e){$('error').classList.remove('hidden');$('error').textContent='数据读取失败：'+e.message+'。请稍后刷新重试。';$('content').innerHTML='';$('stamp').textContent='暂不可用'}
+ }catch(e){$('error').classList.remove('hidden');$('error').textContent='数据读取失败：'+e.message+'。请稍后刷新重试。';$('content').innerHTML=sectionLabel('可独立访问的数据专题')+topicGrid(marketTopics.filter(x=>x[2].includes('view=price')||x[2].includes('view=city')));$('stamp').textContent='暂不可用'}
 }
 init();
+

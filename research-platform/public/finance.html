@@ -13,7 +13,7 @@
 <aside id="research-nav"></aside><script src="navigation.js"></script>
 <main class="main"><header class="top"><div>研究平台 / <b id="crumb">房地产金融</b></div><div class="source"><i class="dot"></i>官方发布 · Neon 数据库</div></header>
 <div class="wrap"><div class="hero"><div><h1 id="page-title">房地产金融</h1><p id="page-subtitle">跟踪信贷规模、住房融资成本与公积金运行</p></div><div class="status"><strong id="loaded-state">正在连接数据库</strong><span id="last-check"></span></div></div>
-<div id="error" class="error hidden" role="alert"></div><div id="loading" class="panel loading">正在读取官方数据，免费后端首次访问可能需要等待…</div>
+<div id="data-status" hidden role="status" style="padding:12px 16px;margin:10px 0;border:1px solid #d5b66a;border-radius:6px;background:#fff9e9;color:#735a21;font-size:13px;line-height:1.6"></div><div id="error" class="error hidden" role="alert"></div><div id="loading" class="panel loading">正在读取官方数据，免费后端首次访问可能需要等待…</div>
 <div id="fin" class="hidden"><div class="tabs" id="tabs"><button data-group="loan" class="active">房地产贷款</button><button data-group="hh">住户信贷</button><button data-group="rate">融资利率</button><button data-group="gjj">住房公积金</button></div>
 <div class="cards" id="summary"></div>
 <section class="panel"><div class="panel-head"><div><h2>金融指标趋势</h2><p id="chart-desc">选择指标与时间范围查看原始数据。</p></div><button class="outline" id="export">↓ 导出 CSV</button></div>
@@ -32,4 +32,5 @@
 <div id="coverage" class="hidden"><section class="panel"><div class="panel-head"><div><h2>金融指标覆盖情况</h2><p>实际入库的已核验数据。不同指标发布频率和可得年限不同，以原始数据为准。</p></div></div><div id="cov-note" class="hintbox"></div><div class="scroll"><table><thead><tr><th class="text">指标</th><th>最早统计期</th><th>最新统计期</th><th>已入库条数</th><th class="text">来源</th></tr></thead><tbody id="cov-table"></tbody></table></div></section></div>
 <footer class="footer">数据仅用于研究。来源：人民银行、全国住房公积金年度报告及国家统计局公开统计；保留数据统计口径、历史版本和官方出处。</footer>
 </div></main></div>
-<script src="policy-analysis.js"></script><script src="finance.js"></script></body></html>
+<script src="policy-analysis.js"></script><script src="data-access.js"></script><script src="finance.js"></script></body></html>
+

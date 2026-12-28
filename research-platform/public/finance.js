@@ -7,7 +7,7 @@ const link=(u,label='原文')=>{try{let a=new URL(u);return ['https:','http:'].i
 const basisNames={period_end:'期末余额',monthly:'月度',quarterly:'季度',annual:'年度',ytd:'年内累计'};
 const palette=['#146b87','#c67a32'];let all=[],meta=new Map(),groups={},market=null,group='loan',shown=[],policyShown=null,policyExport=null,charts=new Map();
 const options=(el,a)=>el.innerHTML=a.map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join('');
-const get=async path=>{const r=await fetch(API+path,{signal:AbortSignal.timeout(100000)});if(!r.ok)throw Error('API '+r.status);return r.json()};
+const get=path=>ResearchData.get(path);
 const metric=(code)=>meta.get(code);
 const rows=(code)=>all.filter(r=>r.code===code).sort((a,b)=>a.period.localeCompare(b.period));
 function frequency(code){return code.startsWith('pbc_gjj_')?12:code.startsWith('pbc_re_')||['pbc_mortgage_rate','pbc_mortgage_rate_monthend'].includes(code)?3:1}
@@ -149,3 +149,4 @@ async function init(){
  }catch(e){$('loading').classList.add('hidden');$('error').classList.remove('hidden');$('error').textContent='读取数据库失败（可能是免费服务休眠）。请稍后刷新重试。';$('loaded-state').textContent='暂未连接';console.error(e)}
 }
 init();
+

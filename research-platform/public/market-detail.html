@@ -12,7 +12,7 @@
 <div class="app"><aside id="research-nav"></aside><script src="navigation.js"></script>
 <main class="main"><header class="top"><div class="crumb">研究平台 / <b id="crumb">市场总览</b></div><div class="source-badge"><span class="dot"></span>国家统计局 · 全国</div></header>
 <div class="wrap"><div class="hero"><div><h1 id="title">房地产市场总览</h1><p id="subtitle">开发投资、供给、成交与资金的全国月度监测</p></div><div class="status"><strong id="latest">读取数据中</strong><span id="check">连接官方历史数据库</span></div></div>
-<div id="error" class="err hidden" role="alert"></div><div id="loading" class="panel loading">正在读取经核验的研究数据库，免费服务首次访问可能需要一些时间…</div>
+<div id="data-status" hidden role="status" style="padding:12px 16px;margin:10px 0;border:1px solid #d5b66a;border-radius:6px;background:#fff9e9;color:#735a21;font-size:13px;line-height:1.6"></div><div id="error" class="err hidden" role="alert"></div><div id="loading" class="panel loading">正在读取经核验的研究数据库，免费服务首次访问可能需要一些时间…</div>
 <div id="content" class="hidden"><div class="filters">
 <label class="filter">统计期<select id="period" class="select"></select></label>
 <label class="filter">趋势起始<select id="from" class="select"></select></label>
@@ -24,6 +24,7 @@
 <section class="panel"><div class="panel-head"><div><h2 id="matrix-title">本期指标明细</h2><p id="matrix-subtitle"></p></div></div><div class="table-scroll"><table class="data-table" id="matrix"></table></div><div class="table-note" id="matrix-note"></div></section>
 <section class="panel"><div class="panel-head"><div><h2>历史数据</h2><p id="history-desc">按月列示，支持跨年比较与原文追溯</p></div><button class="export" id="toggle-history">显示全部</button></div><div class="table-scroll"><table class="data-table" id="history"></table></div><div class="table-note">1—2月合并发布。当月值仅对可累加的指标用相邻同年官方累计值相减；不拆算1月、2月，不推算当月同比。库存为期末值，施工面积为累计覆盖面积，两者都不差分。空白表示官方未披露或不能可靠推算。</div></section>
 <div class="footer"><span id="coverage"></span><a target="_blank" rel="noopener" href="https://www.stats.gov.cn/sj/zxfb/">查看国家统计局原文目录 ↗</a></div></div></div></main></div>
+<script src="data-access.js"></script>
 <script>
 'use strict';
 const API='https://china-real-estate-api.onrender.com/api/v1/market', P='nbs_re_';
@@ -135,7 +136,7 @@ $('download').onclick=()=>{const ss=selections(),headers=['统计期',...ss.map(
 window.addEventListener('resize',()=>{if(active)drawChart();});
 async function init(){
  try{
-  const res=await fetch(API+'/dashboard');if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();if(!data.observations?.length)throw Error('数据库没有已核验数据');
+  const data=await ResearchData.get('market/dashboard');if(!data.observations?.length)throw Error('数据库没有已核验数据');
   metrics=new Map(data.indicators.map(m=>[m.code,m]));for(const r of data.observations){if(!byPeriod.has(r.period))byPeriod.set(r.period,new Map());byPeriod.get(r.period).set(r.code,r);}
   periods=[...byPeriod.keys()].sort();$('period').innerHTML=periods.slice().reverse().map(p=>'<option value="'+p+'">'+dateLabel(p)+'</option>').join('');$('from').innerHTML=[...new Set(periods.map(p=>p.slice(0,4)))].map(y=>'<option value="'+y+'">'+y+'年</option>').join('');
   $('latest').textContent='最新统计期 '+dateLabel(periods.at(-1));$('check').textContent='历史数据 · '+periods.length+'期';$('coverage').textContent=data.indicators.length+' 项指标 · '+data.observations.length.toLocaleString('zh-CN')+' 条经自动核验的观测值';
@@ -145,3 +146,4 @@ async function init(){
 }
 init();
 </script></body></html>
+
