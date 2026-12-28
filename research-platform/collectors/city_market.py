@@ -12,7 +12,7 @@ def parse(raw,doc):
     root=html.fromstring(raw,parser=html.HTMLParser(encoding='utf-8'))
     title=root.xpath('string(//title)').strip();year,month=doc['period'].split('-')
     if year not in title:raise ValueError('wrong title year')
-    if not doc['kind'].endswith('annual') and not re.search(r'1[—–-]'+str(int(month))+r'月',title):raise ValueError('wrong title month')
+    if not doc['kind'].endswith('annual') and not (re.search(r'1[—–-]'+str(int(month))+r'月',title) or (doc['kind']=='bj' and {3:'一季度',6:'上半年',9:'前三季度'}.get(int(month),'__none__') in title)):raise ValueError('wrong title month')
     pubs=root.xpath('//meta[@name="PubDate"]/@content')
     if not pubs:raise ValueError('publication date')
     pub=pubs[0][:10];date.fromisoformat(pub)

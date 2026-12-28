@@ -19,19 +19,41 @@
   if(file==='finance.html'){return h==='policy'?'policy-analysis':'finance-'+(['loan','hh','rate','gjj','coverage'].includes(h)?h:'loan')}
   if(file==='planned.html'){const p=q.get('section');return ['price','city','land','fiscal','economy','enterprise'].includes(p)?'planned-'+p:'planned-fiscal'}
   if(file==='market-detail.html'||['overview','property','secondhand','funding','land'].includes(h))return 'market-'+(['overview','property','secondhand','funding','land'].includes(h)?h:'overview');
-  const v=q.get('view');if(v==='report')return 'research-report';if(v==='finance')return 'finance-workbench';if(v==='funding')return 'market-funding-new';if(['demand','development','inventory','price','city'].includes(v))return 'market-'+v;
+  const v=q.get('view');if(v==='report')return 'research-report';if(v==='finance'){const t=q.get('topic');return ['loan','household','rate','gjj'].includes(t)?({loan:'finance-loan',household:'finance-hh',rate:'finance-rate',gjj:'finance-gjj'})[t]:'finance-workbench';}if(v==='funding')return 'market-funding-new';if(['demand','development','inventory','price','city'].includes(v))return 'market-'+v;
   return 'market-overview';
+ }
+ // Sidebar only exposes primary destinations; child routes still resolve for breadcrumbs.
+ const primary=[
+  {label:'房地产政策',items:[['policy-all','政策资料库','policy.html'],effect]},
+  {label:'房地产数据',items:[['market-overview','市场数据','index.html'],['finance-workbench','金融数据','index.html?view=finance'],['market-land','土地数据','market-detail.html#land'],...other]},
+  {label:'研究分析',items:[['research-report','市场与金融联动','index.html?view=report']]}
+ ];
+ function primaryFor(id){
+  if(id==='policy-analysis')return id;
+  if(id.startsWith('policy-'))return 'policy-all';
+  if(id.startsWith('finance-'))return 'finance-workbench';
+  if(id==='market-land'||id==='planned-land')return 'market-land';
+  if(id.startsWith('market-')||['planned-price','planned-city'].includes(id))return 'market-overview';
+  return id;
  }
  function match(url){return flat.find(x=>x.item[0]===route(url))}
  function breadcrumb(url){const x=match(url);return x?[x.section,x.group,x.item[1]].filter(Boolean).join(' / '):''}
- if(typeof module!=='undefined'&&module.exports){module.exports={route,breadcrumb,sections};return}
+ if(typeof module!=='undefined'&&module.exports){module.exports={route,breadcrumb,sections,primary,primaryFor};return}
  const mount=document.getElementById('research-nav');if(!mount)return;
  const link=(a,sub=false)=>'<a class="rn-link'+(sub?' rn-sub':'')+'" data-route="'+a[0]+'" href="'+a[2]+'"><span>'+a[1]+'</span>'+(a[3]?'<span class="rn-planned">规划中</span>':'')+'</a>';
- mount.innerHTML='<div class="rn-brand"><a href="index.html" class="rn-brand-link"><span class="rn-logo" aria-hidden="true">研</span><span><strong>中国房地产研究</strong><small>政策与数据平台</small></span></a><button class="rn-toggle" type="button" aria-expanded="false" aria-controls="rn-menu">栏目 <span aria-hidden="true">☰</span></button></div><nav id="rn-menu" class="rn-menu" aria-label="平台栏目">'+sections.map(s=>'<section class="rn-section"><h2>'+s.label+'</h2>'+s.groups.map(g=>g.single?link(g.single):'<details class="rn-group"><summary><span>'+g.label+'</span><span class="rn-chevron" aria-hidden="true">›</span></summary><div class="rn-children">'+g.items.map(a=>link(a,true)).join('')+'</div></details>').join('')+'</section>').join('')+'<footer class="rn-footer"><a href="https://github.com/xiangyubuffalo/real-estate-loan-guide" target="_blank" rel="noopener noreferrer">项目与数据来源 ↗</a></footer></nav>';
+ mount.innerHTML='<div class="rn-brand"><a href="index.html" class="rn-brand-link"><span class="rn-logo" aria-hidden="true">研</span><span><strong>中国房地产研究</strong><small>政策与数据平台</small></span></a><button class="rn-toggle" type="button" aria-expanded="false" aria-controls="rn-menu">栏目 <span aria-hidden="true">☰</span></button></div><nav id="rn-menu" class="rn-menu" aria-label="平台栏目">'+primary.map(s=>'<section class="rn-section"><h2>'+s.label+'</h2>'+s.items.map(a=>link(a)).join('')+'</section>').join('')+'<footer class="rn-footer"><a href="https://github.com/xiangyubuffalo/real-estate-loan-guide" target="_blank" rel="noopener noreferrer">项目与数据来源 ↗</a></footer></nav>';
  function sync(){
-  const id=route(location.href);mount.querySelectorAll('[data-route]').forEach(a=>{const active=a.dataset.route===id;a.classList.toggle('rn-active',active);if(active){a.setAttribute('aria-current','page');const details=a.closest('details');if(details)details.open=true}else a.removeAttribute('aria-current')});
+  const id=route(location.href),parent=primaryFor(id);mount.querySelectorAll('[data-route]').forEach(a=>{const active=a.dataset.route===parent;a.classList.toggle('rn-active',active);if(active){a.setAttribute('aria-current','page');const details=a.closest('details');if(details)details.open=true}else a.removeAttribute('aria-current')});
   mount.querySelectorAll('details').forEach(d=>d.classList.toggle('rn-group-active',!!d.querySelector('.rn-active')));
   const current=document.getElementById('crumb');if(current)current.textContent=breadcrumb(location.href);
+  // For all existing detail routes, put a return action in the content header.
+  const prev=document.getElementById('rn-return');if(prev)prev.remove();
+  const item=primary.flatMap(s=>s.items).find(a=>a[0]===parent);
+  const params=new URLSearchParams(location.search);
+  const isLegacyMarket=location.pathname.endsWith('market-detail.html')&&id!=='market-land';
+  if(current&&item&&(id!==parent||isLegacyMarket||params.has('topic'))){
+   const a=document.createElement('a');a.id='rn-return';a.className='rn-return';a.href=item[2];a.textContent='← 返回'+item[1]+'总览';current.insertAdjacentElement('afterend',a);
+  }
  }
  const toggle=mount.querySelector('.rn-toggle');toggle.onclick=()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));mount.classList.toggle('rn-mobile-open',open)};
  root.addEventListener('hashchange',sync);root.addEventListener('popstate',sync);

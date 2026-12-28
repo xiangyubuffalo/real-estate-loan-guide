@@ -1,1 +1,164 @@
-[{"city": "北京", "period": "2025-10", "url": "https://tjj.beijing.gov.cn/zxfbu/202511/t20251117_4283048.html", "kind": "bj"}, {"city": "北京", "period": "2025-11", "url": "https://tjj.beijing.gov.cn/zxfbu/202512/t20251216_4344698.html", "kind": "bj"}, {"city": "北京", "period": "2025-12", "url": "https://tjj.beijing.gov.cn/zxfbu/202601/t20260121_4451749.html", "kind": "bj"}, {"city": "北京", "period": "2026-11", "url": "https://tjj.beijing.gov.cn/tjsj_31433/sjjd_31444/202612/t20261216_4995535.html", "kind": "bj"}, {"city": "上海", "period": "2025-11", "url": "https://tjj.sh.gov.cn/ydsj42/20251212/25f9ace169c64911a4867e88a2c37770.html", "kind": "sh"}, {"city": "上海", "period": "2025-12", "url": "https://tjj.sh.gov.cn/ydsj42/20260116/f01695913e6c42d998a7292596629467.html", "kind": "sh"}, {"city": "广州", "period": "2025-11", "url": "https://tjj.gz.gov.cn/stats_newtjyw/tbzdgz/content/post_10649486.html", "kind": "gz"}, {"city": "广州", "period": "2025-12", "url": "https://tjj.gz.gov.cn/gkmlpt/content/10/10800/post_10800227.html", "kind": "gzannual"}, {"city": "深圳", "period": "2025-12", "url": "https://tjj.sz.gov.cn/zwgk/zfxxgkml/tjsj/tjgb/content/post_12803919.html", "kind": "szannual"}, {"city": "上海", "period": "2026-11", "url": "https://tjj.sh.gov.cn/ydsj42/20261215/85e3e812b7f34dd0bf49bed1af0fac8e.html", "kind": "sh"}, {"city": "深圳", "period": "2026-11", "url": "https://tjj.sz.gov.cn/zwgk/zfxxgkml/tjsj/tjfx/content/post_13123935.html", "kind": "sz"}, {"city": "北京", "period": "2025-12", "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202603/t20260325_4565678.html", "kind": "bjannual"}]
+[
+  {
+    "city": "北京",
+    "period": "2025-10",
+    "url": "https://tjj.beijing.gov.cn/zxfbu/202511/t20251117_4283048.html",
+    "kind": "bj"
+  },
+  {
+    "city": "北京",
+    "period": "2025-11",
+    "url": "https://tjj.beijing.gov.cn/zxfbu/202512/t20251216_4344698.html",
+    "kind": "bj"
+  },
+  {
+    "city": "北京",
+    "period": "2025-12",
+    "url": "https://tjj.beijing.gov.cn/zxfbu/202601/t20260121_4451749.html",
+    "kind": "bj"
+  },
+  {
+    "city": "北京",
+    "period": "2026-11",
+    "url": "https://tjj.beijing.gov.cn/tjsj_31433/sjjd_31444/202612/t20261216_4995535.html",
+    "kind": "bj"
+  },
+  {
+    "city": "上海",
+    "period": "2025-11",
+    "url": "https://tjj.sh.gov.cn/ydsj42/20251212/25f9ace169c64911a4867e88a2c37770.html",
+    "kind": "sh"
+  },
+  {
+    "city": "上海",
+    "period": "2025-12",
+    "url": "https://tjj.sh.gov.cn/ydsj42/20260116/f01695913e6c42d998a7292596629467.html",
+    "kind": "sh"
+  },
+  {
+    "city": "广州",
+    "period": "2025-11",
+    "url": "https://tjj.gz.gov.cn/stats_newtjyw/tbzdgz/content/post_10649486.html",
+    "kind": "gz"
+  },
+  {
+    "city": "广州",
+    "period": "2025-12",
+    "url": "https://tjj.gz.gov.cn/gkmlpt/content/10/10800/post_10800227.html",
+    "kind": "gzannual"
+  },
+  {
+    "city": "深圳",
+    "period": "2025-12",
+    "url": "https://tjj.sz.gov.cn/zwgk/zfxxgkml/tjsj/tjgb/content/post_12803919.html",
+    "kind": "szannual"
+  },
+  {
+    "city": "上海",
+    "period": "2026-11",
+    "url": "https://tjj.sh.gov.cn/ydsj42/20261215/85e3e812b7f34dd0bf49bed1af0fac8e.html",
+    "kind": "sh"
+  },
+  {
+    "city": "深圳",
+    "period": "2026-11",
+    "url": "https://tjj.sz.gov.cn/zwgk/zfxxgkml/tjsj/tjfx/content/post_13123935.html",
+    "kind": "sz"
+  },
+  {
+    "city": "北京",
+    "period": "2025-12",
+    "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202603/t20260325_4565678.html",
+    "kind": "bjannual"
+  },
+  {
+    "city": "北京",
+    "period": "2026-02",
+    "url": "https://tjj.beijing.gov.cn/tjsj_31433/sjjd_31444/202603/t20260317_4558545.html",
+    "kind": "bj"
+  },
+  {
+    "city": "上海",
+    "period": "2026-02",
+    "url": "https://tjj.sh.gov.cn/ydsj42/20260316/30c4d28400074301824790b42f67f6fc.html",
+    "kind": "sh"
+  },
+  {
+    "city": "上海",
+    "period": "2026-03",
+    "url": "https://tjj.sh.gov.cn/ydsj42/20260415/55474f09309f4fee84bde7fa3013a0b2.html",
+    "kind": "sh"
+  },
+  {
+    "city": "北京",
+    "period": "2026-04",
+    "url": "https://tjj.beijing.gov.cn/zxfbu/202605/t20260519_4657101.html",
+    "kind": "bj"
+  },
+  {
+    "city": "上海",
+    "period": "2026-04",
+    "url": "https://tjj.sh.gov.cn/ydsj42/20260518/c88a34e1849f41d4935ba3a1a9e3d321.html",
+    "kind": "sh"
+  },
+  {
+    "city": "北京",
+    "period": "2026-05",
+    "url": "https://tjj.beijing.gov.cn/zxfbu/202606/t20260617_4703933.html",
+    "kind": "bj"
+  },
+  {
+    "city": "上海",
+    "period": "2026-06",
+    "url": "https://tjj.sh.gov.cn/ydsj42/20260715/b2e4906fc00446afb125d79aa489f54e.html",
+    "kind": "sh"
+  },
+  {
+    "city": "北京",
+    "period": "2026-07",
+    "url": "https://tjj.beijing.gov.cn/zxfbu/202608/t20260818_4826885.html",
+    "kind": "bj"
+  },
+  {
+    "city": "上海",
+    "period": "2026-07",
+    "url": "https://tjj.sh.gov.cn/ydsj42/20260816/0df43a6ad0f043b2a990e5610603bd90.html",
+    "kind": "sh"
+  },
+  {
+    "city": "北京",
+    "period": "2026-08",
+    "url": "https://tjj.beijing.gov.cn/zxfbu/202609/t20260916_4865773.html",
+    "kind": "bj"
+  },
+  {
+    "city": "北京",
+    "period": "2026-10",
+    "url": "https://tjj.beijing.gov.cn/zxfbu/202611/t20261117_4948839.html",
+    "kind": "bj"
+  },
+  {
+    "city": "上海",
+    "period": "2026-10",
+    "url": "https://tjj.sh.gov.cn/ydsj42/20261116/5963a46233594057b6b3e9f435e9e9d8.html",
+    "kind": "sh"
+  },
+  {
+    "city": "北京",
+    "period": "2026-03",
+    "url": "https://tjj.beijing.gov.cn/zxfbu/202604/t20260420_4595460.html",
+    "kind": "bj"
+  },
+  {
+    "city": "北京",
+    "period": "2026-06",
+    "url": "https://tjj.beijing.gov.cn/tjsj_31433/sjjd_31444/202607/t20260720_4770923.html",
+    "kind": "bj"
+  },
+  {
+    "city": "北京",
+    "period": "2026-09",
+    "url": "https://tjj.beijing.gov.cn/zxfbu/202610/t20261021_4912502.html",
+    "kind": "bj"
+  }
+]

@@ -35,3 +35,5 @@
 - [公开网站](https://china-real-estate-research.onrender.com/) · [公开 API 文档](https://china-real-estate-api.onrender.com/docs)
 
 - 2026-12-28 用户调整：M3 不做四大区域，以70城房价和重点城市为主；M1–M5 分批并行落实。详见设计文档最新实施说明。
+
+- 导航新规则：左栏仅一级入口；详情页位于右侧专题链接，保持 URL 和原功能，父项高亮及返回路径。70城每日快照任务使用代码固定 pin、只追加有效数据；数据库接入待下一轮。

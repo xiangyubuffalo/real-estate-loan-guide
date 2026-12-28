@@ -29,7 +29,7 @@ def parse(raw, url, period):
     pubs=root.xpath('//meta[@name="PubDate"]/@content')
     if not pubs:
         txt=compact(root.text_content())
-        match=re.search(r'发布日期[:：]?(20\d\d)[-/年](\d{1,2})[-/月](\d{1,2})',txt)
+        match=re.search(r'(?:发布日期|发布时间)[:：]?(20\d\d)[-/年](\d{1,2})[-/月](\d{1,2})',txt)
     else:match=re.search(r'(20\d\d)[-/年](\d{1,2})[-/月](\d{1,2})',pubs[0])
     if not match:raise ValueError('publication date')
     pub=date(*map(int,match.groups()))
