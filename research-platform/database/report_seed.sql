@@ -1,7 +1,7 @@
 -- Bind one JSON array from public/data/opinions.json as a psycopg parameter. Editorial role only.
 WITH docs AS (
- SELECT d, CASE WHEN d->>'url' LIKE 'https://stock.finance.sina.com.cn/%' THEN 'sina:'||substring(d->>'url' from 'rptid/([0-9]+)')
- WHEN d->>'url' LIKE 'https://www.stats.gov.cn/%' THEN 'nbs:'||substring(d->>'url' from '_(\d+)\.html$')
+ SELECT d, CASE WHEN d->>'url' LIKE 'https://stock.finance.sina.com.cn/%%' THEN 'sina:'||substring(d->>'url' from 'rptid/([0-9]+)')
+ WHEN d->>'url' LIKE 'https://www.stats.gov.cn/%%' THEN 'nbs:'||substring(d->>'url' from '_(\d+)\.html$')
  ELSE split_part(d->>'url','#',1) END AS key
  FROM jsonb_array_elements(%s::jsonb) d
 ), reports AS (
