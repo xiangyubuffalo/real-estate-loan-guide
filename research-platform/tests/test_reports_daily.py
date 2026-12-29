@@ -21,3 +21,13 @@ class Reports(unittest.TestCase):
         html='<h2><a href="/report/detail/133652.html">南通房地产市场周报2026年第51周</a></h2><span>时间</span>2026-12-29'
         rows,_,_=parse('cih','https://www.cih-index.com/report/list/p1/',html,date(2026,12,29))
         self.assertEqual(rows['cih:133652']['date'],'2026-12-29')
+    def test_crossref(self):
+        from collectors.reports_daily import crossref
+        import sys
+        from unittest.mock import patch, Mock
+        req = Mock()
+        req.get.return_value.status_code=200
+        entry={'DOI':'10.1234/EX','title':['Housing markets in China'],'publisher':'Publisher','published':{'date-parts':[[date.today().year,date.today().month,date.today().day]]}}
+        req.get.return_value.json.return_value={'message':{'items':[entry,dict(entry,DOI='10.1234/other',title=['Housing market in Europe'])]}}
+        with patch.dict(sys.modules,{'requests':req}),patch('time.sleep'):
+            self.assertEqual([x['key'] for x in crossref()],['doi:10.1234/ex'])
