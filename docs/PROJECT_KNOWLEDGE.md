@@ -327,14 +327,21 @@ Render 免费 API 在空闲后正常停止实例（北京时间10:16日志显示
 
 ## 9. 机构观点对照与演变（2026-12-29）
 
-入口为 [机构演变](https://china-real-estate-research.onrender.com/index.html?view=views#%E6%BC%94%E5%8F%98)。生产分支 research-platform/public/opinions.js 按议题聚类，data/opinions.json 保存编辑整理的来源、观点和标签。议题主结论及示例数字按研究期固定，新增记录只会自动重算分类目录与跨期对照。当前没有研报定时任务，未写入 Neon。
+入口为 [机构演变](https://china-real-estate-research.onrender.com/index.html?view=views#%E6%BC%94%E5%8F%98)。生产分支 research-platform/public/opinions.js 按议题聚类，data/opinions.json 保存编辑整理的来源、观点和标签。议题主结论及示例数字按研究期固定，新增记录只会自动重算分类目录与跨期对照。第一期已经在 Neon 回填已发布材料。网页仍使用版本化 JSON，自动发现的候选只进入待审区，不自动形成新结论。
 
 每份来源一行。views 存放按议题改写的观点，labels 对应同名键，label 为判断，series 为可追踪问题。period 是观察期，date 是发布期，history 为真时只进入档案和演变。按机构、议题、具体问题分组，至少两期才展示演变。核对发布顺序与观察期是否一致，缺期不填。周报样本变化须披露，只比方向。标签变化不代表预测修订。不得把政府目标、情景推演和已实现数据合并投票。
 
-### 研报自动化可行性与下一阶段建议
+### 第一阶段执行与验收
+
+- main 的 [.github/workflows/reports-daily.yml](https://github.com/xiangyubuffalo/real-estate-loan-guide/actions/workflows/reports-daily.yml) 每日 19:37（北京时间）执行 collectors.reports_daily --write。push 和默认 workflow_dispatch 仅检查来源。历史回填不随日常调度重放。采集器及测试的 pin 必须同步升级。
+- 数据库迁移见应用分支 database/migrations/20261229_report*.sql。已经在临时分支验证、生产分支执行。database/report_seed.sql 使用 psycopg 绑定单个 JSON 数组（public/data/opinions.json），仅供有编辑权限的人工历史回填。首次 77 份、109 条观点，重放新增 0，54 条可跨期比较。自动账号仅有受限函数 research.append_report_batch 的追加入口，不能审批或修改历史。来源编号加元信息摘要防重复，只有元信息变化才产生新候选，不能检测正文静默变更。
+- 核验查询可使用 SELECT source,run_ref,checked_at,result,seen,added FROM research.report_runs ORDER BY id DESC LIMIT 20。report_versions 保存来源、元信息、发布日期精度、入库时间和状态。published 是此前网站已发布版本，不表示经过新的人工复审。report_claims 保存观点、标签与观察期。pending 候选只有目录元信息。对照与演变仅使用已发布 JSON。
+- 现阶段检查统计局数据解读与最新发布首页和 Crossref 的中国住宅市场研究题录（英文题名、出版方及 DOI，出版方不等于作者单位）。回看上限 60 天，两个 DOI 查询各前 80 条，存在漏采可能。新浪研报仅在访问规则允许时检查，最多四页，访问限制记录 restricted。中指云试读限流，未启用。不可把任务成功当作各来源全部覆盖。应继续补充获准的券商订阅源。
+
+### 采集边界和后续路线图
 
 1. 来源准入。已通过[统计局解读聚合](https://www.stats.gov.cn/sj/zxfbhjd/)查找官方分析，抽查新浪财经研报列表到[中泰证券公开摘要](https://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/search/rptid/851869015904/index.phtml)的元信息与内容。能浏览不等于可批量抓取或再发布。逐域核对使用条款、robots 与授权，优先官方订阅或获准接口。遇登录、付费、禁止自动访问时停采该源。仅保存准许的元数据、摘要提炼、证据位置和链接，不托管研报全文。
-2. 计划在 main 单独配置 GitHub Actions，每日北京时间 19:37 运行，固定已验收应用提交。只读发现最近七天并按来源游标补漏，按域低频限速，条件请求、超时退避，失败隔离。单源异常或空解析保留上次成功快照并告警。无需逐次确认。默认分支调度存在延迟，参见 [GitHub 官方说明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。
-3. Neon 存储。已只读核对 research.data_sources、source_documents、ingestion_runs、review_events。建议新增 report_versions（来源文档、机构、源站报告编号、规范链接、发布日及精度、采集时间、内容摘要哈希、版本、授权范围）与 claim_versions（报告版本、证据位置、议题、指标、地域样本、频率、当期或累计、比较基准、观察期、预测目标期、情景、判断、数值、单位、提取规则版本、审核状态）。按来源和报告编号或规范链接去重，同稿跨站关联，修订只追加。审核表接入前核对实体类型约束。新建最小权限角色，采集端不直接批准或发布。
+2. 已在 main 单独配置 GitHub Actions，每日北京时间 19:37 运行，固定已验收应用提交。后续增加按来源游标补漏，按域低频限速，条件请求、超时退避，失败隔离。单源异常或空解析保留上次成功快照并告警。无需逐次确认。默认分支调度存在延迟，参见 [GitHub 官方说明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。
+3. Neon 存储。已只读核对 research.data_sources、source_documents、ingestion_runs、review_events。后续扩充 report_versions（来源文档、机构、源站报告编号、规范链接、发布日及精度、采集时间、内容摘要哈希、版本、授权范围）与 report_claims（报告版本、证据位置、议题、指标、地域样本、频率、当期或累计、比较基准、观察期、预测目标期、情景、判断、数值、单位、提取规则版本、审核状态）。按来源和报告编号或规范链接去重，同稿跨站关联，修订只追加。审核表接入前核对实体类型约束。新建最小权限角色，采集端不直接批准或发布。
 4. 自动分析。先解析结构稳定的公开字段，明确同比、环比、负号、降幅变化和基准。可用规则生成数字比较，复杂观点提取若引入模型，应将外部文本视作不可信输入，只允许固定结构、禁止执行文内指令，强制证据定位。异口径、来源冲突、指标修订、重要预测和疑似转向进入人工复核。缺证据不推断。按机构、问题、样本、频率、口径、情景、目标期匹配，预测修订要求目标期相同。用 lag 比较上一可比期。每家机构每题每期只计一次，不按稿量决定共识。
-5. 发布闭环。只读 API 和通过审核的静态快照同步输出，同一批次生成分组、演变、引用和数据卡。结论要有来源版本和统计期，不允许将旧文字挂到新数据。未复核时保留前一期并显示更新时间。首期只读 SQL 验证中，将 54 条可追踪观点重复输入两次，去重回到 54 条，11 家机构形成 18 组。尚未验证实际写入、并发修订和自动发布。上线前应做隔离库重放、漏采与误判抽检、定时任务连续试跑、异常回退和线上抽查。
+5. 发布闭环。只读 API 和通过审核的静态快照同步输出，同一批次生成分组、演变、引用和数据卡。结论要有来源版本和统计期，不允许将旧文字挂到新数据。未复核时保留前一期并显示更新时间。首期只读 SQL 验证中，将 54 条可追踪观点重复输入两次，去重回到 54 条，11 家机构形成 18 组。已验证生产回填和待审追加。公开更新前应做漏采与误判抽检、连续运行监测、异常回退和线上抽查。
