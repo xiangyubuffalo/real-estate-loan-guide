@@ -1,0 +1,171 @@
+"""Public catalog metadata only. No report downloads or automated publication."""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import time
+from html.parser import HTMLParser
+from urllib.parse import urljoin, urlsplit
+from urllib.robotparser import RobotFileParser
+
+SINA = 'https://stock.finance.sina.com.cn/stock/go.php/vReport_List/kind/industry/index.phtml'
+NBS = 'https://www.stats.gov.cn/sj/sjjd/'
+AGENT = 'HousingResearchCatalog/1.0 (+https://github.com/xiangyubuffalo/real-estate-loan-guide)'
+TOPIC = re.compile('房地产|房地[产産]|楼市|商品住宅|商品房|房贷|二手房|新房|住房市场|住宅市场|房价|住宅销售|住宅价格|地产行业|地产开发|地产及物管')
+RID = re.compile(r'/stock/go\.php/vReport_Show/kind/[a-z]+/rptid/(\d+)/index\.phtml')
+NID = re.compile(r'/sj/(?:sjjd|zxfb|zxfbhjd)/\d{6}/t(\d{8})_(\d+)\.html')
+DATE = re.compile(r'20\d\d-\d\d-\d\d')
+
+def clean(s):
+    return ' '.join(s.split())
+
+class Catalog(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.rows, self.links, self.row, self.cell, self.a = [], [], None, None, None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'tr':
+            self.row = []
+        if tag == 'td':
+            self.cell = []
+        if tag == 'a':
+            self.a = [dict(attrs), []]
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+        if self.a:
+            self.a[1].append(data)
+
+    def handle_endtag(self, tag):
+        if tag == 'a' and self.a:
+            attrs, words = self.a
+            link = (attrs.get('href') or '', clean(attrs.get('title') or ''.join(words)))
+            self.links.append(link)
+            if self.row is not None:
+                self.row.append(link)
+            self.a = None
+        if tag == 'td' and self.cell is not None:
+            if self.row is not None:
+                self.row.append(clean(''.join(self.cell)))
+            self.cell = None
+        if tag == 'tr' and self.row is not None:
+            self.rows.append(self.row)
+            self.row = None
+
+def parse(src, base, html, today):
+    page = Catalog()
+    page.feed(html)
+    page.close()
+    found, valid, more = {}, 0, None
+    for href, label in page.links:
+        u = urlsplit(urljoin(base, href))
+        if (src == 'sina' and label == '下一页' and u.netloc == urlsplit(base).netloc
+                and u.path.startswith(urlsplit(SINA).path.split('/index.')[0]+'/')):
+            more = 'https://' + u.netloc + u.path + ('?'+u.query if u.query else '')
+    for row in page.rows if src == 'sina' else [[a] for a in page.links]:
+        cells = [s for s in row if isinstance(s, str) and s]
+        for href, title in [x for x in row if isinstance(x, tuple)]:
+            u = urlsplit(urljoin(base, href))
+            if u.netloc != urlsplit(base).netloc:
+                continue
+            match = (RID if src == 'sina' else NID).fullmatch(u.path)
+            if not match or not title:
+                continue
+            if src == 'sina':
+                i = next((j for j,s in enumerate(cells) if DATE.fullmatch(s)), None)
+                if i is None or i+1 >= len(cells):
+                    continue
+                day, org = cells[i:i+2]
+            else:
+                day = dt.datetime.strptime(match[1], '%Y%m%d').date().isoformat()
+                org = '国家统计局'
+            valid += 1
+            if not TOPIC.search(title) or not 4 <= len(title) <= 500 or not 2 <= len(org) <= 150:
+                continue
+            if not 0 <= (today - dt.date.fromisoformat(day)).days <= 60:
+                continue
+            key = src + ':' + match[1 if src=='sina' else 2]
+            if len(title)>len(found.get(key,{}).get('title','')):
+                found[key] = dict(key=key, title=title, org=org, date=day,
+                                  url='https://'+u.netloc+u.path)
+    if not valid:
+        raise ValueError('unrecognized catalog')
+    return found, more, valid
+
+def collect(src, base):
+    import requests
+    session = requests.Session()
+    session.headers.update({'User-Agent':AGENT})
+    def fetch(url):
+        for attempt in range(3):
+            try:
+                r = session.get(url, timeout=(7,18), allow_redirects=False)
+                if r.status_code < 500:
+                    return r
+            except (requests.Timeout,requests.ConnectionError):
+                if attempt == 2:
+                    raise
+            time.sleep(2**attempt)
+        raise RuntimeError('source unavailable')
+    robots = fetch(urljoin(base,'/robots.txt'))
+    rules = RobotFileParser()
+    if robots.status_code == 200 and '<html' not in robots.text.lower():
+        rules.parse(robots.content.decode('utf-8','replace').splitlines())
+    elif robots.status_code in (404,410):
+        rules.parse([])
+    else:
+        raise PermissionError
+    url, docs, seen = base, {}, set()
+    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
+    for _ in range(4 if src=='sina' else 1):
+        if not url or url in seen:
+            break
+        if not rules.can_fetch(AGENT,url):
+            raise PermissionError
+        seen.add(url)
+        time.sleep(max(2,rules.crawl_delay(AGENT) or 0))
+        r = fetch(url)
+        if r.status_code in (401,403,429):
+            raise PermissionError
+        if r.status_code!=200 or len(r.content)>4000000:
+            raise RuntimeError('invalid response')
+        try:
+            html = r.content.decode('utf-8')
+        except UnicodeDecodeError:
+            html = r.content.decode('gb18030')
+        rows, url, count = parse(src,url,html,today)
+        docs.update(rows)
+        print(src,'parsed',count,'catalog entries')
+    return list(docs.values())
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--write', action='store_true')
+    args = parser.parse_args()
+    bad = []
+    for src, base in [('nbs',NBS),('sina',SINA)]:
+        try:
+            data, outcome = collect(src,base), 'ok'
+        except Exception as e:
+            data, outcome = [], 'restricted' if isinstance(e,PermissionError) else 'error'
+            bad.append(src)
+            print(src,outcome,type(e).__name__)
+        print(src,len(data),'candidates')
+        if args.write:
+            import psycopg
+            try:
+                with psycopg.connect(os.environ['NBS_DATABASE_URL'],connect_timeout=15) as db:
+                    added = db.execute('SELECT research.append_report_batch(%s,%s::jsonb,%s,%s)',
+                                       (src,json.dumps(data),os.environ['GITHUB_RUN_ID'],outcome)).fetchone()[0]
+                print(src,added,'pending records added')
+            except Exception as e:
+                print(src,'database failure',type(e).__name__)
+                bad.append(src)
+    if bad:
+        raise SystemExit('Incomplete run: '+','.join(bad))
+
+if __name__=='__main__':
+    main()
