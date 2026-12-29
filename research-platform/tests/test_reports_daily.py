@@ -17,3 +17,7 @@ class Reports(unittest.TestCase):
     def test_closed(self):
         with self.assertRaises(ValueError):
             parse('nbs',NBS,'login',date.today())
+    def test_index(self):
+        html='<h2><a href="/report/detail/133652.html">南通房地产市场周报2026年第51周</a></h2><span>时间</span>2026-12-29'
+        rows,_,_=parse('cih','https://www.cih-index.com/report/list/p1/',html,date(2026,12,29))
+        self.assertEqual(rows['cih:133652']['date'],'2026-12-29')
