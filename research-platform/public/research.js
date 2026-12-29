@@ -463,7 +463,7 @@ function marketOverview(){
  $('title').closest?.('.wrap')?.classList.toggle('reading',!tools);
  head(tools?'市场数据分析':'房地产形势简报','',reportDate(p));
  const dates=select('p','统计期',ps.slice().reverse().map(x=>[x,reportDate(x)]),p);
- controls(dates+'<button id="switchView">'+(tools?'← 返回形势简报':'数据分析与图表 →')+'</button>'+
+ controls(dates+'<a href="index.html?view=views" style="font-size:14px;font-weight:600">机构观点对照 →</a><button id="switchView">'+(tools?'← 返回形势简报':'数据分析与图表 →')+'</button>'+
   (tools?select('heat','监测视图',[['','核心指标'],['level','同比热力图'],['delta','边际变化热力图']],state.heat||''):''),
   (id,v)=>{state[id]=v;marketOverview()});
  $('switchView').onclick=()=>{state.screen=tools?'brief':'tools';marketOverview()};
@@ -599,6 +599,11 @@ async function init(){
   }else{state.metric=query.get('metric');marketRender()}}
  }catch(e){$('error').classList.remove('hidden');$('error').textContent='数据读取失败：'+e.message+'。请稍后刷新重试。';$('content').innerHTML=sectionLabel('可独立访问的数据专题')+topicGrid(marketTopics.filter(x=>x[2].includes('view=price')||x[2].includes('view=city')));$('stamp').textContent='暂不可用'}
 }
-init();
+if(view==='views'){
+ const script=document.createElement('script');
+ script.src='opinions.js';
+ script.onerror=()=>{$('content').innerHTML=info('观点模块加载失败，请刷新重试。')};
+ document.head.append(script);
+}else init();
 
 
