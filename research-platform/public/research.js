@@ -363,11 +363,116 @@ function comparePanel(p){
 function updateCompare(p){
  const block=comparePanel(p);$('compareBox').innerHTML=block.html;block.bind();
 }
+// A short reading of published observations. No causal or predictive inference.
+const reportDate=q=>M.yr(q)+'年'+(M.mm(q)===2?'1—2':M.mm(q))+'月';
+function reading(k,p){
+ const rate=currentYoY(k,p),move=change(k,p);
+ const direction=x=>x==null?null:Math.abs(x)<.05?0:Math.sign(x);
+ const sign=direction(rate),step=direction(move);
+ const last=M.mm(p)>3?currentYoY(k,M.shift(p,-1)):null;
+ let phrase=sign===null?'缺少同期基数':sign===0?'同比基本持平':sign>0?'同比增长':'同比下降';
+ if(sign&&step!==null){
+  if(!step)phrase='同比增速基本不变';
+  else if(direction(last)===sign)phrase=(sign>0?'增幅':'降幅')+(step===sign?'扩大':'收窄');
+  else if(direction(last)===-sign)phrase=sign>0?'同比由降转增':'同比由增转降';
+ }
+ return {rate,move,step,sign,last,phrase};
+}
+function briefHeadline(p){
+ const a=reading('sales_area',p),v=reading('sales_value',p),i=reading('investment',p),s=reading('starts',p),f=reading('funding',p);
+ const down=r=>r.sign===-1,up=r=>r.sign===1;
+ const opposite=(x,y)=>x.step&&y.step&&x.step!==y.step;
+ if(a.sign===null)return ['新房销售缺少上年同期数据，暂不判断同比走势',''];
+ let lead='新房销售面积'+a.phrase;
+ if(down(a)&&down(v)&&opposite(a,v)&&a.last<0&&v.last<0)
+  lead+= '，销售额'+v.phrase;
+ else if(a.sign*v.sign<0)lead='新房销售面积'+(up(a)?'同比增长':'同比下降')+'，销售额'+(up(v)?'同比增长':'同比下降');
+ else if([a,i,f].every(down))lead='新房销售面积、开发投资和到位资金均同比下降';
+ else if([a,i,f].every(up))lead='新房销售面积、开发投资和到位资金均同比增长';
+ else if(a.sign*i.sign<0)lead+='，开发投资'+(up(i)?'同比增长':'同比下降');
+ let context='';
+ if(down(a)&&down(i)&&down(s)&&down(f)){
+  if(a.last<0&&i.last<0&&s.last<0&&i.step>0&&s.step<0)
+   lead='新房销售仍弱，投资降幅收窄但新开工降幅扩大';
+  else if(a.last<0&&a.step>0&&i.step<0)lead='销售面积降幅收窄，开发投资同比增速回落';
+  else if(a.last<0&&a.step<0&&s.last<0&&s.step<0)lead='新房销售与新开工面积降幅双双扩大';
+ }
+ if(f.sign!==null)context='房企到位资金同比 '+pct(f.rate)+'。';
+ return [lead,context];
+}
+function briefEvidence(p,keys){
+ const prev=M.shift(p,-1);
+ const data=keys.map(k=>{
+  const a=meta(market,P+k),row=seriesMap(k).get(p),r=reading(k,p);
+  return [E(a.name),fmt(monValue(k,p))+' '+E(a.unit),span(r.rate),span(r.last),span(row?.yoy),link(row?.source,'原文')];
+ });
+ return table(['指标','当期推算值','当期同比','上月同比','官方累计同比','出处'],data)+
+ '<p class="proof-note">'+(keys[0]==='sales_area'&&moving('sales_area',p,3)!==null?'近三个月同比按当期合计值与上年同期合计值计算。':'')+(M.mm(p)<=3?'1—2月合并发布，无法比较相邻单月。':'上月为 '+reportDate(prev)+'。')+' 推算同比按公布绝对量计算，与官方可比口径可能不同。</p>';
+}
+function briefRow(tag,title,line,proof,href){
+ return '<details class="brief-row"><summary><b>'+E(tag)+'</b><span><strong>'+E(title)+'</strong><small>'+E(line)+'</small></span><span class="proof-action">依据</span></summary><div class="proof">'+proof+'<a href="'+E(href)+'">查看专题与历史趋势 →</a></div></details>';
+}
+function priceReading(p){
+ const m=prices?.months.find(r=>r.period===p);
+ if(!m)return '';
+ const previous=prices.months.find(r=>r.period===M.shift(p,-1));
+ const counts=q=>[0,3].map(j=>M.priceBreadth(q.values,j));
+ const [n,o]=counts(m);
+ if(n.total!==70||o.total!==70)return '';
+ const old=previous?counts(previous):[];
+ const d=old.map((r,i)=>[n,o][i].up-r.up);
+ let title='新房和二手住宅价格表现分化';
+ if(d.length)title=d.every(x=>x<0)?'新房和二手住宅价格上涨的城市均减少':d.every(x=>x>0)?'新房和二手住宅价格上涨的城市均增加':d.every(x=>x===0)?'两类住宅价格上涨城市数均与上月相同':'两类住宅价格上涨城市数变化不同步';
+ else title=n.up===o.up?'两类住宅价格上涨城市数相同':(n.up>o.up?'新房':'二手住宅')+'价格上涨的城市更多';
+ const proof=table(['70城环比','上涨','持平','下降','上月上涨'],[n,o].map((r,i)=>[i?'二手住宅':'新建商品住宅',r.up,r.flat,r.down,old[i]?.up??'—']))+
+  '<p class="proof-note">按城市计数，不代表全国加权房价。'+link(m.source)+'</p>';
+ return briefRow('房价',title,'70城中，新房价格环比上涨 '+n.up+' 城，二手住宅上涨 '+o.up+' 城。',proof,'index.html?view=price&period='+p);
+}
+function marketBrief(p){
+ const [title,context]=briefHeadline(p);
+ function row(tag,topic,items){
+  const rs=items.map(([k,name])=>({...reading(k,p),name,k}));
+  const available=rs.filter(r=>r.sign!==null);
+  let phrase=available.length?available.map(r=>r.name+r.phrase).join('，'):'缺少上年同期数据';
+  const [a,b]=rs;
+  if(a.sign&&b.sign&&a.sign===b.sign&&a.step&&b.step&&a.step!==b.step&&a.last*a.rate>0&&b.last*b.rate>0){
+   if(tag==='需求'&&a.sign<0&&a.step<0)phrase='销售面积降幅扩大，销售额降幅收窄';
+   if(tag==='供给'&&a.sign<0&&a.step>0)phrase='投资降幅收窄，新开工尚未同步改善';
+   if(tag==='资金'&&a.sign<0&&a.step>0)phrase='定金及预收款降幅收窄，按揭回款降幅扩大';
+  }
+  const line=available.length?available.map(r=>r.name+'同比 '+pct(r.rate)).join('，')+'。':'仅列已发布的当期值和官方累计同比。';
+  return briefRow(tag,phrase,line,briefEvidence(p,tag==='资金'?['funding',...rs.map(r=>r.k)]:rs.map(r=>r.k)),'index.html?view='+topic+'&period='+p+'&metric='+items[0][0]);
+ }
+ const rolling=moving('sales_area',p,3);
+ const sales=reading('sales_area',p);
+ const note=rolling==null?'新建商品房销售面积同比 '+pct(sales.rate)+'。': '近三个月新建商品房销售面积合计同比 '+pct(rolling)+'。';
+ const line=sales.rate==null?'本期可从官方累计数据观察销售表现。': note;
+ const fund=reading('funding',p);
+ const focusText=sales.sign===null?'上年同期基数不足，先核对官方累计同比。':sales.step<0&&sales.sign===-1?'下期关注销售面积降幅能否收窄，以及房企销售回款是否同步改善。':fund.sign===-1?'下期关注定金及预收款、个人按揭贷款能否带动到位资金降幅收窄。':'下期对照销售、回款与新开工变化，观察三者是否同步。';
+ return '<article class="brief"><header><h2>'+E(title)+'</h2><p>'+E(line+context)+'</p></header>'+
+ row('需求','demand',[['sales_area','销售面积'],['sales_value','销售额']])+
+ '<div id="priceReading">'+priceReading(p)+'</div>'+
+ row('供给','development',[['investment','开发投资'],['starts','新开工面积']])+
+ row('资金','funding',[['funding_deposits','定金及预收款'],['funding_mortgages','个人按揭贷款']])+
+ '<footer>'+focusText+'</footer></article>'+
+ '<p class="brief-source">国家统计局 · 全国当期同比按公布值推算，1—2 月合并。点击各行查阅依据。'+link(seriesMap('sales_area').get(p)?.source,'市场原文')+'</p>';
+}
 function marketOverview(){
  const ps=periods(market),p=state.p??ps.at(-1);state.p=p;
- head('房地产市场总览','全国市场 · '+periodName(p)+' · 当期数据由国家统计局公布值推算', '统计期 '+p);
- controls(select('p','统计期',ps.slice().reverse().map(x=>[x,periodName(x)]),p)+select('heat','监测视图',[['','核心指标'],['level','同比热力图'],['delta','边际变化热力图']],state.heat||''),(id,v)=>{state[id]=v;marketOverview()});
- let out='<nav class="shortcut">'+marketTopics.map(([name,,href])=>'<a href="'+href+'&period='+p+'">'+name+' →</a>').join('')+'</nav>'+dashboard(p);
+ const tools=state.screen==='tools';
+ $('title').closest?.('.wrap')?.classList.toggle('reading',!tools);
+ head(tools?'市场数据分析':'房地产形势简报','',reportDate(p));
+ const dates=select('p','统计期',ps.slice().reverse().map(x=>[x,reportDate(x)]),p);
+ controls(dates+'<button id="switchView">'+(tools?'← 返回形势简报':'数据分析与图表 →')+'</button>'+
+  (tools?select('heat','监测视图',[['','核心指标'],['level','同比热力图'],['delta','边际变化热力图']],state.heat||''):''),
+  (id,v)=>{state[id]=v;marketOverview()});
+ $('switchView').onclick=()=>{state.screen=tools?'brief':'tools';marketOverview()};
+ const nav='<nav class="shortcut">'+marketTopics.map(([name,,href])=>'<a href="'+href+'&period='+p+'">'+name+' →</a>').join('')+'</nav>';
+ if(!tools){
+  $('content').innerHTML=marketBrief(p)+nav;
+  return;
+ }
+ let out=nav+dashboard(p);
  out+=sectionLabel('多指标比较')+'<div id="compareBox"></div>';
  out+=sectionLabel('关键趋势')+'<div class="charts">'+relation(['sales_area','secondhand_area'],p,'新房销售与二手房网签')+relation(['sales_area','starts','investment'],p,'需求与开发')+'</div>';
  out+=sectionLabel('进一步研究')+topicGrid([['市场与金融联动','成交、投资与按揭贷款、开发贷关系','index.html?view=report'],['原始指标查询','所有细分物业、历史数据及 CSV 导出','market-detail.html#overview'],['二手房交易','已采集的全国二手房数据','market-detail.html#secondhand']]);
@@ -488,7 +593,10 @@ async function init(){
   else if(view==='city'){if(officialCityPage||query.get('mode')==='official'){await readCities();cityLocalRender()}else{comparable=await getJson('data/city-comparable.json');try{prices=await getJson('data/city-price.json')}catch{}cityRender()}}
   else if(view==='finance'){await readFinance();const p=query.get('period');if(periods(finance).includes(p))state.p=p;if(activeTopic){state.financeTopic=activeTopic;financeRender()}else financeOverview()}
   else if(view==='report'){await Promise.all([readMarket(),readFinance()]);try{await readPrices()}catch{}reportRender()}
-  else{await readMarket();const p=query.get('period');if(periods(market).includes(p))state.p=p;if(view==='market')marketOverview();else{state.metric=query.get('metric');marketRender()}}
+  else{await readMarket();const p=query.get('period');if(periods(market).includes(p))state.p=p;if(view==='market'){
+   marketOverview();
+   readPrices().then(()=>{const slot=$('priceReading');if(slot&&!slot.querySelector('details[open]'))slot.innerHTML=priceReading(state.p)}).catch(()=>{});
+  }else{state.metric=query.get('metric');marketRender()}}
  }catch(e){$('error').classList.remove('hidden');$('error').textContent='数据读取失败：'+e.message+'。请稍后刷新重试。';$('content').innerHTML=sectionLabel('可独立访问的数据专题')+topicGrid(marketTopics.filter(x=>x[2].includes('view=price')||x[2].includes('view=city')));$('stamp').textContent='暂不可用'}
 }
 init();
