@@ -60,6 +60,28 @@ class Catalog(HTMLParser):
             self.rows.append(self.row)
             self.row = None
 
+SOURCES={
+ 'boc':'https://www.boc.cn/fimarkets/summarize/',
+ 'crea':'https://www.fangchan.com/data/',
+ 'fx':'https://www.fxbaogao.com/archives/industry/%E6%88%BF%E5%9C%B0%E4%BA%A7',
+ 'yx':'https://www.yanxiangreport.com/industry/services/real-estate',
+ 'hibor':'https://www.hibor.com.cn/elitelist.html'
+}
+
+def pilot(src,base,html):
+    from bs4 import BeautifulSoup
+    page=BeautifulSoup(html,'lxml')
+    items=page.select('a[href]')
+    print('pilot',src,'links',len(items))
+    shown=0
+    for a in items:
+        title=clean(a.get_text(" ",strip=True))
+        if not (TOPIC.search(title) or '经济金融展望' in title or (src=='hibor' and '证券-' in title)) or len(title)<9:
+            continue
+        print('pilot',src, str(a['href']).split('?')[0][:110],title[:62],[(p.name,p.get('class',[])[:2]) for p in [a,a.parent,a.parent.parent]],clean(a.parent.parent.get_text(' ',strip=True))[:120])
+        shown+=1
+        if shown>=3:break
+
 def parse(src, base, html, today):
     page = Catalog()
     page.feed(html)
@@ -149,7 +171,7 @@ def collect(src, base):
         if src=='sina':
             allowed.update({'finance.sina.com.cn','www.sina.com.cn'})
         if dest.scheme!='https' or dest.netloc not in allowed or dest.path not in ('/robots.txt','/robots.txt/') or dest.query:
-            print(src, 'unsupported robots redirect')
+            print('pilot',src,'robots redirect',dest.scheme,dest.hostname, dest.path[:40])
             raise PermissionError
         robots = fetch(target)
     rules = RobotFileParser()
@@ -175,11 +197,15 @@ def collect(src, base):
             print(src,'catalog status',r.status_code)
             raise PermissionError
         if r.status_code!=200 or len(r.content)>4000000:
+            print('pilot',src,r.status_code)
             raise RuntimeError('invalid response')
         try:
             html = r.content.decode('utf-8')
         except UnicodeDecodeError:
             html = r.content.decode('gb18030')
+        if src in SOURCES:
+            pilot(src,base,html)
+            break
         rows, url, count = parse(src,url,html,today)
         docs.update(rows)
         print(src,'parsed',count,'catalog entries')
@@ -223,6 +249,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
+    if not args.write:
+        for src,base in SOURCES.items():
+            try:
+                collect(src,base)
+            except Exception as e:
+                print("pilot",src,type(e).__name__)
     bad = []
     for src, base in [('nbs',NBS),('nbs','https://www.stats.gov.cn/sj/zxfb/'),('sina',SINA),('crossref','API')]:
         try:
