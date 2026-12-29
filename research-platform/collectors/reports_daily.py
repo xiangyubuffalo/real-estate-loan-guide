@@ -10,6 +10,7 @@ from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
 SINA = 'https://stock.finance.sina.com.cn/stock/go.php/vReport_List/kind/industry/index.phtml'
+CIH = 'https://www.cih-index.com/report/list/p1/'
 NBS = 'https://www.stats.gov.cn/sj/sjjd/'
 AGENT = 'HousingResearchCatalog/1.0 (+https://github.com/xiangyubuffalo/real-estate-loan-guide)'
 TOPIC = re.compile('房地产|房地[产産]|楼市|商品住宅|商品房|房贷|二手房|新房|住房市场|住宅市场|房价|住宅销售|住宅价格|地产行业|地产开发|地产及物管')
@@ -23,6 +24,7 @@ def clean(s):
 class Catalog(HTMLParser):
     def __init__(self):
         super().__init__()
+        self.events = []
         self.rows, self.links, self.row, self.cell, self.a = [], [], None, None, None
 
     def handle_starttag(self, tag, attrs):
@@ -34,6 +36,8 @@ class Catalog(HTMLParser):
             self.a = [dict(attrs), []]
 
     def handle_data(self, data):
+        if data.strip():
+            self.events.append(data.strip())
         if self.cell is not None:
             self.cell.append(data)
         if self.a:
@@ -44,6 +48,7 @@ class Catalog(HTMLParser):
             attrs, words = self.a
             link = (attrs.get('href') or '', clean(attrs.get('title') or ''.join(words)))
             self.links.append(link)
+            self.events.append(link)
             if self.row is not None:
                 self.row.append(link)
             self.a = None
@@ -65,6 +70,30 @@ def parse(src, base, html, today):
         if (src == 'sina' and label == '下一页' and u.netloc == urlsplit(base).netloc
                 and u.path.startswith(urlsplit(SINA).path.split('/index.')[0]+'/')):
             more = 'https://' + u.netloc + u.path + ('?'+u.query if u.query else '')
+    if src=='cih':
+        active, words = None, []
+        for event in page.events:
+            if isinstance(event, tuple):
+                href, title = event
+                u = urlsplit(urljoin(base,href))
+                hit = re.fullmatch(r'/report/detail/(\d+)(?:\.html)?',u.path)
+                if hit and u.netloc==urlsplit(base).netloc:
+                    words = []
+                    active = (hit[1],title) if TOPIC.search(title) and 4<=len(title)<=500 else None
+                    valid += 1
+            elif active:
+                words.append(event)
+                d = re.search(r'时间\s*(20\d\d-\d\d-\d\d)', ' '.join(words[-2:]))
+                if d:
+                    num, title = active
+                    if 0 <= (today-dt.date.fromisoformat(d[1])).days <= 60:
+                        k = 'cih:'+num
+                        found[k] = dict(key=k,title=title,date=d[1],org='中指研究院',
+                                        url='https://www.cih-index.com/report/detail/'+num+'.html')
+                    active = None
+        if not valid:
+            raise ValueError('unrecognized index')
+        return found,None,valid
     for row in page.rows if src == 'sina' else [[a] for a in page.links]:
         cells = [s for s in row if isinstance(s, str) and s]
         for href, title in [x for x in row if isinstance(x, tuple)]:
@@ -117,6 +146,7 @@ def collect(src, base):
     elif robots.status_code in (404,410):
         rules.parse([])
     else:
+        print(src, 'robots status', robots.status_code)
         raise PermissionError
     url, docs, seen = base, {}, set()
     today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
@@ -124,11 +154,13 @@ def collect(src, base):
         if not url or url in seen:
             break
         if not rules.can_fetch(AGENT,url):
+            print(src,'robots disallow')
             raise PermissionError
         seen.add(url)
         time.sleep(max(2,rules.crawl_delay(AGENT) or 0))
         r = fetch(url)
         if r.status_code in (401,403,429):
+            print(src,'catalog status',r.status_code)
             raise PermissionError
         if r.status_code!=200 or len(r.content)>4000000:
             raise RuntimeError('invalid response')
@@ -146,14 +178,19 @@ def main():
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     bad = []
-    for src, base in [('nbs',NBS),('sina',SINA)]:
+    for src, base in [('nbs',NBS),('cih',CIH),('sina',SINA)]:
         try:
             data, outcome = collect(src,base), 'ok'
         except Exception as e:
             data, outcome = [], 'restricted' if isinstance(e,PermissionError) else 'error'
-            bad.append(src)
+            if outcome=="error" or src=="nbs":
+                bad.append(src)
+            else:
+                print("::warning::"+src+" restricted; skipped without fetching reports")
             print(src,outcome,type(e).__name__)
         print(src,len(data),'candidates')
+        if src=='cih' and args.write:
+            continue  # catalog pilot, no database writes
         if args.write:
             import psycopg
             try:
