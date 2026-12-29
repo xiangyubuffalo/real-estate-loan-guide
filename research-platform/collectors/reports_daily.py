@@ -145,7 +145,10 @@ def collect(src, base):
             break
         target = urljoin(robots.url,robots.headers['Location'])
         dest = urlsplit(target)
-        if dest.scheme!='https' or dest.netloc!=urlsplit(base).netloc or dest.path not in ('/robots.txt','/robots.txt/'):
+        allowed = {urlsplit(base).netloc}
+        if src=='sina':
+            allowed.update({'finance.sina.com.cn','www.sina.com.cn'})
+        if dest.scheme!='https' or dest.netloc not in allowed or dest.path not in ('/robots.txt','/robots.txt/') or dest.query:
             print(src, 'unsupported robots redirect')
             raise PermissionError
         robots = fetch(target)
@@ -232,14 +235,15 @@ def main():
                 print("::warning::"+src+" restricted; skipped without fetching reports")
             print(src,outcome,type(e).__name__)
         print(src,len(data),'candidates',base)
-        if src=='crossref' and args.write:
-            continue  # metadata API pilot
+        if not args.write and src=='crossref':
+            for item in data:
+                print('Public DOI:',item['key'])
         if args.write:
             import psycopg
             try:
                 with psycopg.connect(os.environ['NBS_DATABASE_URL'],connect_timeout=15) as db:
                     added = db.execute('SELECT research.append_report_batch(%s,%s::jsonb,%s,%s)',
-                                       (src,json.dumps(data),os.environ['GITHUB_RUN_ID'],outcome)).fetchone()[0]
+                                       (src,json.dumps(data),os.environ['GITHUB_RUN_ID']+':'+base.rsplit('/',2)[-2] if src=='nbs' else os.environ['GITHUB_RUN_ID'],outcome)).fetchone()[0]
                 print(src,added,'pending records added')
             except Exception as e:
                 print(src,'database failure',type(e).__name__)
