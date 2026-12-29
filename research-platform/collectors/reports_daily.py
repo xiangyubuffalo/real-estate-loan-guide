@@ -140,6 +140,15 @@ def collect(src, base):
             time.sleep(2**attempt)
         raise RuntimeError('source unavailable')
     robots = fetch(urljoin(base,'/robots.txt'))
+    for _ in range(3):
+        if not robots.is_redirect:
+            break
+        target = urljoin(robots.url,robots.headers['Location'])
+        dest = urlsplit(target)
+        if dest.scheme!='https' or dest.netloc!=urlsplit(base).netloc or dest.path not in ('/robots.txt','/robots.txt/'):
+            print(src, 'unsupported robots redirect')
+            raise PermissionError
+        robots = fetch(target)
     rules = RobotFileParser()
     if robots.status_code == 200 and '<html' not in robots.text.lower():
         rules.parse(robots.content.decode('utf-8','replace').splitlines())
@@ -173,14 +182,48 @@ def collect(src, base):
         print(src,'parsed',count,'catalog entries')
     return list(docs.values())
 
+def crossref():
+    """Public metadata API; only China housing titles with a complete publication day."""
+    import requests
+    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
+    start = today-dt.timedelta(days=60)
+    records = {}
+    for query in ('China housing market','Chinese real estate market'):
+        time.sleep(2)
+        response = requests.get('https://api.crossref.org/works',
+            params={'query.title':query,'filter':f'from-pub-date:{start},until-pub-date:{today}',
+                    'rows':80,'select':'DOI,title,publisher,published'},
+            timeout=(7,35),headers={'User-Agent':AGENT},allow_redirects=False)
+        if response.status_code in (403,429):
+            raise PermissionError
+        response.raise_for_status()
+        items = response.json()['message']['items']
+        print('crossref parsed',len(items),'catalog entries')
+        for item in items:
+            title = clean((item.get('title') or [''])[0])
+            org = clean(item.get('publisher') or '')
+            parts = item.get('published',{}).get('date-parts',[[]])[0]
+            doi = item.get('DOI','').lower()
+            if not re.fullmatch(r'10\.[0-9]{4,9}/[a-z0-9._()/:-]{1,200}',doi):
+                continue
+            if not (len(parts)==3 and 4<=len(title)<=500 and 2<=len(org)<=150):
+                continue
+            if not (re.search(r'\b(china|chinese)\b',title,re.I)
+                    and re.search(r'\b(housing (market|price|demand|supply)|house price|property market|real estate|mortgage market)',title,re.I)):
+                continue
+            day=dt.date(*parts)
+            if start<=day<=today:
+                records[doi]=dict(key='doi:'+doi,org=org,title=title,date=str(day),url='https://doi.org/'+doi)
+    return list(records.values())
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     bad = []
-    for src, base in [('nbs',NBS),('cih',CIH),('sina',SINA)]:
+    for src, base in [('nbs',NBS),('nbs','https://www.stats.gov.cn/sj/zxfb/'),('sina',SINA),('crossref','API')]:
         try:
-            data, outcome = collect(src,base), 'ok'
+            data, outcome = crossref() if src=='crossref' else collect(src,base), 'ok'
         except Exception as e:
             data, outcome = [], 'restricted' if isinstance(e,PermissionError) else 'error'
             if outcome=="error" or src=="nbs":
@@ -188,9 +231,9 @@ def main():
             else:
                 print("::warning::"+src+" restricted; skipped without fetching reports")
             print(src,outcome,type(e).__name__)
-        print(src,len(data),'candidates')
-        if src=='cih' and args.write:
-            continue  # catalog pilot, no database writes
+        print(src,len(data),'candidates',base)
+        if src=='crossref' and args.write:
+            continue  # metadata API pilot
         if args.write:
             import psycopg
             try:
