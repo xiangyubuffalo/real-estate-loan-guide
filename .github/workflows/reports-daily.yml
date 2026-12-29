@@ -31,7 +31,7 @@ jobs:
       - name: Checkout reviewed collector
         uses: actions/checkout@v4
         with:
-          ref: '99ba000e96dfe35c43094cc8975c3f02292cda0f'
+          ref: 'c38066554afba1bdae79d090a853170cf1aecc94'
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
